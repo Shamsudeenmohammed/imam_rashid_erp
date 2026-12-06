@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load erp %}
+
+{% block title %}{{ page_title|default:object }} - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="page-title h3 mb-1">{{ page_title|default:object }}</h1>
+    {% if page_subtitle %}<p class="text-muted mb-0">{{ page_subtitle }}</p>{% endif %}
+  </div>
+  <div class="d-flex flex-wrap justify-content-end gap-2 action-btns">
+    {% block detail_actions %}{% endblock %}
+    <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i> Back
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="{% if detail_sidebar %}col-lg-8{% else %}col-12{% endif %}">
+    <div class="erp-card">
+      <div class="card-header">
+        <h6 class="mb-0">Details</h6>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% for label, key in detail_fields %}
+            <div class="{% if key == 'notes' or key == 'description' or key == 'specifications' %}col-12{% elif key == 'email' or key == 'phone' %}col-md-6{% else %}col-md-4{% endif %}">
+              <div class="text-muted small mb-1">{{ label }}</div>
+              <div class="fw-semibold">
+                {% with val=object|get_attr:key %}
+                  {% if "active" in key %}
+                    {% if val %}<span class="badge badge-soft-success">Active</span>{% else %}<span class="badge badge-soft-secondary">Inactive</span>{% endif %}
+                  {% elif "status" in key %}
+                    <span class="badge {{ val|badge }}">{{ val }}</span>
+                  {% elif "price" in key or "cost" in key or "amount" in key or "limit" in key or "total" in key or "credit" in key %}
+                    {{ val|money }}
+                  {% elif "margin" in key %}
+                    {{ val|floatformat:1 }}%
+                  {% elif val == "" or val == None %}
+                    <span class="text-muted">—</span>
+                  {% else %}
+                    {{ val }}
+                  {% endif %}
+                {% endwith %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if detail_sidebar %}
+  <div class="col-lg-4">
+    {% block detail_sidebar %}{% endblock %}
+  </div>
+  {% endif %}
+</div>
+
+{% block detail_below %}{% endblock %}
+{% endblock %}

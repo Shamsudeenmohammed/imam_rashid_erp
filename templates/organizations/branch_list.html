@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Branches &middot; {{ erp_organization.name|default:"YADA TECH X SMT" }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item active">Branches</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-title d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <div>
+    <h1>Branches</h1>
+    <span class="text-muted">Printing presses / locations{% if current_branch %} &middot; showing {{ current_branch.name }}{% endif %}</span>
+  </div>
+  {% if perms.accounts.can_manage_branches %}
+    <a class="btn btn-primary btn-sm" href="{% url 'organizations:branch_create' %}"><i class="bi bi-plus-lg"></i> Add branch</a>
+  {% endif %}
+</div>
+
+{% if not user.is_superuser and not user.is_account_owner %}
+  <div class="alert alert-info small">
+    <i class="bi bi-shield-check"></i> You only see branches you are authorized to access.
+  </div>
+{% endif %}
+
+<div class="erp-card">
+  <div class="card-body p-0">
+    <div class="table-responsive"><table class="table table-hover erp-table mb-0">
+      <thead><tr><th>Branch</th><th>Code</th><th>Organization</th><th>Manager</th><th>Phone</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for branch in branches %}
+          <tr>
+            <td class="fw-semibold"><a href="{% url 'organizations:branch_detail' branch.pk %}">{{ branch.name }}</a></td>
+            <td><span class="badge bg-light text-dark border">{{ branch.code }}</span></td>
+            <td>{{ branch.organization.name }}</td>
+            <td>{{ branch.manager.display_name|default:"—" }}</td>
+            <td>{{ branch.phone|default:"—" }}</td>
+            <td>
+              {% if branch.is_active %}<span class="badge badge-soft-success">Active</span>
+              {% else %}<span class="badge badge-soft-secondary">Inactive</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'organizations:branch_detail' branch.pk %}" title="View"><i class="bi bi-eye"></i></a>
+              {% if perms.accounts.can_manage_branches %}
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'organizations:branch_update' branch.pk %}" title="Edit"><i class="bi bi-pencil"></i></a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">{% include "partials/empty_row.html" with text="No branches to display." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

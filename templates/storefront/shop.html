@@ -1,0 +1,118 @@
+{% extends "storefront/base.html" %}
+{% load storefront_extras %}
+
+{% block title %}Shop printing, software &amp; tech hardware — {{ store_profile.display_brand }}{% endblock %}
+{% block meta_description %}Browse {{ store_profile.display_brand }} products: printing, branding, packaging, custom software and laptops &amp; accessories. Order online with secure Paystack checkout.{% endblock %}
+
+{% block content %}
+<section class="page-hero shop-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'storefront:home' %}">Home</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>Products</span>
+    </nav>
+    <div class="page-hero-grid">
+      <div>
+        <span class="eyebrow">The store</span>
+        <h1>Print, software, laptops — made ready for you.</h1>
+        <p>Browse printing, branding and packaging products plus software development services and laptops &amp; accessories. Add what you need to your cart and check out securely. Need something bespoke? We do that too.</p>
+      </div>
+      <div class="shop-hero-note">
+        <i class="bi bi-shield-check"></i>
+        <span>Secure Paystack checkout<br><small>Card, mobile money &amp; more</small></span>
+      </div>
+    </div>
+
+    <form method="get" action="{% url 'storefront:shop' %}" class="shop-search" role="search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <label class="visually-hidden" for="shopSearchInput">Search products</label>
+      <input id="shopSearchInput" type="search" name="q" value="{{ q }}" placeholder="Search products, categories or services…" autocomplete="off" {% if request.GET.focus %}autofocus{% endif %}>
+      {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+      {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+      <button type="submit" class="btn btn-ink">Search</button>
+      {% if q %}
+        <a href="{% querystring q=None page=None %}" class="search-clear" aria-label="Clear search"><i class="bi bi-x-lg"></i></a>
+      {% endif %}
+    </form>
+  </div>
+</section>
+
+<section class="section shop-section">
+  <div class="container">
+    <div class="shop-toolbar">
+      <div class="filter-chips" aria-label="Filter by category">
+        <a href="{% querystring category=None page=None %}" class="filter-chip {% if not selected_category %}active{% endif %}">
+          All <span>{{ total_products }}</span>
+        </a>
+        {% for category in categories %}
+          <a href="{% querystring category=category.pk page=None %}" class="filter-chip {% if selected_category == category.pk %}active{% endif %}">
+            {{ category.name }} <span>{{ category.store_product_count }}</span>
+          </a>
+        {% endfor %}
+      </div>
+
+      <form method="get" action="{% url 'storefront:shop' %}" class="sort-form">
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+        <label for="sortSelect">Sort by</label>
+        <select id="sortSelect" name="sort" class="store-select" data-auto-submit>
+          {% for value, label in sort_options %}
+            <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+
+    <div class="results-line">
+      <p>
+        {% if page_obj %}
+          Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ paginator.count }} product{{ paginator.count|pluralize }}
+        {% else %}
+          {{ result_count }} product{{ result_count|pluralize }}
+        {% endif %}
+        {% if q %}for “{{ q }}”{% endif %}
+      </p>
+      {% if has_filters %}
+        <a href="{% url 'storefront:shop' %}" class="clear-filters"><i class="bi bi-arrow-counterclockwise"></i> Clear filters</a>
+      {% endif %}
+    </div>
+
+    {% if products %}
+      <div class="product-grid">
+        {% for product in products %}
+          {% include "storefront/partials/product_card.html" with product=product %}
+        {% endfor %}
+      </div>
+
+      {% if is_paginated %}
+        <nav class="pagination" aria-label="Product pages">
+          {% if page_obj.has_previous %}
+            <a class="page-link page-arrow" href="{% querystring page=page_obj.previous_page_number %}" aria-label="Previous page"><i class="bi bi-arrow-left"></i></a>
+          {% endif %}
+          {% for num in paginator.page_range %}
+            {% if num == page_obj.number %}
+              <span class="page-link active" aria-current="page">{{ num }}</span>
+            {% else %}
+              <a class="page-link" href="{% querystring page=num %}">{{ num }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <a class="page-link page-arrow" href="{% querystring page=page_obj.next_page_number %}" aria-label="Next page"><i class="bi bi-arrow-right"></i></a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-icon"><i class="bi bi-search"></i></span>
+        <h2>No products match that search</h2>
+        <p>Try a different word or clear the filters. If you're looking for something custom, we can help.</p>
+        <div class="empty-actions">
+          <a href="{% url 'storefront:shop' %}" class="btn btn-ink">View all products</a>
+          <a href="{% url 'storefront:contact' %}" class="btn btn-outline">Request a quote</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

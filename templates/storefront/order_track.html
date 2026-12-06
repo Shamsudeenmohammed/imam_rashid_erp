@@ -1,0 +1,81 @@
+{% extends "storefront/base.html" %}
+{% load storefront_extras %}
+
+{% block title %}Track your order — {{ store_profile.display_brand }}{% endblock %}
+{% block meta_description %}Enter your order reference to see the latest status of your {{ store_profile.display_brand }} order.{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-small track-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'storefront:home' %}">Home</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>Track order</span>
+    </nav>
+    <span class="eyebrow">Order status</span>
+    <h1>Where's my print?</h1>
+    <p>Pop in your order reference and we'll show you exactly where things stand.</p>
+  </div>
+</section>
+
+<section class="section track-section">
+  <div class="container track-layout">
+    <div class="track-card">
+      <span class="track-icon"><i class="bi bi-box-seam"></i></span>
+      <h2>Find your order</h2>
+      <p>Your reference starts with <strong>WEB-</strong> and was shown when you placed the order. It's also in your receipt email.</p>
+
+      <form method="post" class="track-form" novalidate>
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="{{ form.reference.id_for_label }}">{{ form.reference.label }}</label>
+          {{ form.reference }}
+          {% for error in form.reference.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button type="submit" class="btn btn-accent btn-lg btn-block">
+          Track my order <i class="bi bi-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="track-tips">
+        <div class="track-tip">
+          <span><i class="bi bi-envelope"></i></span>
+          <div><strong>Check your email</strong><small>Search your inbox for “{{ store_profile.display_brand }}” or the order reference.</small></div>
+        </div>
+        <div class="track-tip">
+          <span><i class="bi bi-clock-history"></i></span>
+          <div><strong>Give it a moment</strong><small>Status updates appear as soon as the studio starts work.</small></div>
+        </div>
+        <div class="track-tip">
+          <span><i class="bi bi-chat-heart"></i></span>
+          <div><strong>Still stuck?</strong><small>Send us a message and we'll look it up for you.</small></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="order-aside">
+      <div class="order-help-card">
+        <span class="order-help-icon"><i class="bi bi-life-preserver"></i></span>
+        <h3>Lost your reference?</h3>
+        <p>No problem. Tell us the name, email or phone number you used and we'll find the order.</p>
+        <a href="{% url 'storefront:contact' %}?subject=Help%20finding%20my%20order" class="btn btn-ink btn-block">Contact the studio</a>
+        {% if store_profile.whatsapp_url %}
+          <a href="{{ store_profile.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-block"><i class="bi bi-whatsapp"></i> WhatsApp us</a>
+        {% endif %}
+      </div>
+
+      <div class="order-help-card track-steps-card">
+        <h3>What the statuses mean</h3>
+        <ol class="track-steps">
+          <li><span>1</span><div><strong>Awaiting payment</strong><small>Your order is saved. Complete payment to start production.</small></div></li>
+          <li><span>2</span><div><strong>Paid</strong><small>Payment received — your order has joined the studio queue.</small></div></li>
+          <li><span>3</span><div><strong>In production</strong><small>We're printing, finishing and checking your order.</small></div></li>
+          <li><span>4</span><div><strong>Ready / completed</strong><small>Pick it up or look out for delivery.</small></div></li>
+        </ol>
+      </div>
+
+      <a href="{% url 'storefront:shop' %}" class="text-link order-continue"><i class="bi bi-arrow-left"></i> Continue shopping</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

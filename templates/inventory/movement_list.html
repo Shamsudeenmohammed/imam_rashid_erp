@@ -1,0 +1,76 @@
+{% extends "erp/list.html" %}
+{% load erp %}
+
+{% block content %}
+{{ block.super }}
+
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="filterModalLabel">Filter Movements</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="get">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="filterProduct" class="form-label">Product</label>
+            <select name="product" id="filterProduct" class="form-select form-select-sm">
+              <option value="">All products</option>
+              {% for p in filter_products %}
+              <option value="{{ p.pk }}" {% if f_product == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="filterWarehouse" class="form-label">Warehouse</label>
+            <select name="warehouse" id="filterWarehouse" class="form-select form-select-sm">
+              <option value="">All warehouses</option>
+              {% for wh in filter_warehouses %}
+              <option value="{{ wh.pk }}" {% if f_warehouse == wh.pk|stringformat:"s" %}selected{% endif %}>{{ wh.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="filterType" class="form-label">Movement Type</label>
+            <select name="movement_type" id="filterType" class="form-select form-select-sm">
+              <option value="">All types</option>
+              {% for val, label in movement_types %}
+              <option value="{{ val }}" {% if f_movement_type == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="filterDateFrom" class="form-label">Date From</label>
+              <input type="date" name="date_from" id="filterDateFrom" class="form-control form-control-sm" value="{{ f_date_from }}">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="filterDateTo" class="form-label">Date To</label>
+              <input type="date" name="date_to" id="filterDateTo" class="form-control form-control-sm" value="{{ f_date_to }}">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <a href="?" class="btn btn-outline-secondary btn-sm">Clear</a>
+          <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var header = document.querySelector('.erp-card .card-header');
+  if (header) {
+    var btn = document.createElement('button');
+    btn.className = 'btn btn-outline-secondary btn-sm';
+    btn.setAttribute('data-bs-toggle', 'modal');
+    btn.setAttribute('data-bs-target', '#filterModal');
+    btn.innerHTML = '<i class="bi bi-funnel"></i> Filters';
+    header.appendChild(btn);
+  }
+});
+</script>
+{% endblock %}

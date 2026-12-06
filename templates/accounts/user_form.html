@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{% if object.pk %}Edit user{% else %}Add user{% endif %} &middot; Users{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'accounts:user_list' %}">Users</a></li>
+    <li class="breadcrumb-item active">{% if object.pk %}Edit {{ object.username }}{% else %}Add user{% endif %}</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-title mb-4">
+  <h1>{% if object.pk %}Edit user{% else %}Add user{% endif %}</h1>
+  <span class="text-muted">{% if object.pk %}Update account details and status.{% else %}Create a login account for a staff member.{% endif %}</span>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <form method="post" class="erp-card p-4" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="row">
+        <div class="col-md-6">{% include "partials/form_fields.html" %}</div>
+      </div>
+      <div class="erp-form-actions mt-3">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Save user</button>
+        <a class="btn btn-light border" href="{% if object.pk %}{% url 'accounts:user_detail' object.pk %}{% else %}{% url 'accounts:user_list' %}{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <div class="alert alert-info">
+      <i class="bi bi-info-circle"></i>
+      <strong>Branch access</strong> is granted separately. After saving, open this user and assign branches (and roles) under <em>Branch access</em>.
+    </div>
+  </div>
+</div>
+{% endblock %}

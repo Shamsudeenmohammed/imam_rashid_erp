@@ -1,0 +1,241 @@
+{% load static %}
+<aside id="erpSidebar" class="erp-sidebar" aria-label="Sidebar navigation">
+  <a class="erp-brand" href="{% url 'accounts:dashboard' %}">
+    {% if erp_organization.logo %}
+      <img src="{{ erp_organization.logo.url }}" alt="Logo">
+    {% else %}
+      <span class="brand-mark"><i class="bi bi-printer-fill"></i></span>
+    {% endif %}
+    <span class="brand-text">
+      <strong>{{ erp_organization.name|default:"YADA TECH X SMT" }}</strong>
+      <small>Printing &amp; Business Management ERP</small>
+    </span>
+  </a>
+
+  <nav class="erp-sidebar-nav">
+    {# Dashboard #}
+    <div class="nav-section">General</div>
+    <div class="nav-group">
+      <a class="nav-link {% if section == 'dashboard' %}active{% endif %}" href="{% url 'accounts:dashboard' %}">
+        <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+      </a>
+      <a class="nav-link" href="{% url 'storefront:home' %}" target="_blank" rel="noopener">
+        <i class="bi bi-shop-window"></i><span>Online Store</span>
+        <i class="bi bi-box-arrow-up-right ms-auto small opacity-50"></i>
+      </a>
+    </div>
+
+    {# Partners #}
+    {% if perms.partners.view_partner %}
+    <div class="nav-section">CRM</div>
+    <div class="nav-group">
+      <a class="nav-link {% if section == 'partners' %}active{% endif %}" href="{% url 'partners:partner_list' %}">
+        <i class="bi bi-people"></i><span>Partners</span>
+      </a>
+    </div>
+    {% endif %}
+
+    {# Catalog & Inventory #}
+    {% if perms.catalog.view_product or perms.inventory.view_warehouse %}
+    <div class="nav-section">Products &amp; Stock</div>
+    <div class="nav-group {% if section == 'catalog' or section == 'inventory' %}open{% endif %}">
+      <button type="button" class="nav-group-btn" data-active="{% if section == 'catalog' or section == 'inventory' %}1{% else %}0{% endif %}" aria-expanded="false">
+        <i class="bi bi-box-seam"></i><span>Catalog &amp; Inventory</span><i class="bi bi-caret-down-fill"></i>
+      </button>
+      <div class="group-links">
+        {% if perms.catalog.view_category %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':8' == 'category' %}active{% endif %}" href="{% url 'catalog:category_list' %}">
+            <i class="bi bi-tags"></i><span>Categories</span>
+          </a>
+        {% endif %}
+        {% if perms.catalog.view_product %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':7' == 'product' %}active{% endif %}" href="{% url 'catalog:product_list' %}">
+            <i class="bi bi-box"></i><span>Products</span>
+          </a>
+        {% endif %}
+        {% if perms.inventory.view_warehouse %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':9' == 'warehouse' %}active{% endif %}" href="{% url 'inventory:warehouse_list' %}">
+            <i class="bi bi-building"></i><span>Warehouses</span>
+          </a>
+        {% endif %}
+        {% if perms.inventory.view_stockmovement %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':9' == 'movement' %}active{% endif %}" href="{% url 'inventory:movement_list' %}">
+            <i class="bi bi-arrow-left-right"></i><span>Stock Movements</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Sales #}
+    {% if perms.sales.view_quotation or perms.sales.view_salesorder or perms.sales.view_invoice %}
+    <div class="nav-section">Sales</div>
+    <div class="nav-group {% if section == 'sales' %}open{% endif %}">
+      <button type="button" class="nav-group-btn" data-active="{% if section == 'sales' %}1{% else %}0{% endif %}" aria-expanded="false">
+        <i class="bi bi-cart-check"></i><span>Sales</span><i class="bi bi-caret-down-fill"></i>
+      </button>
+      <div class="group-links">
+        {% if perms.sales.view_quotation %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':11' == 'quotation' %}active{% endif %}" href="{% url 'sales:quotation_list' %}">
+            <i class="bi bi-file-earmark-text"></i><span>Quotations</span>
+          </a>
+        {% endif %}
+        {% if perms.sales.view_salesorder %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':5' == 'order' %}active{% endif %}" href="{% url 'sales:order_list' %}">
+            <i class="bi bi-receipt"></i><span>Sales Orders</span>
+          </a>
+        {% endif %}
+        {% if perms.sales.view_invoice %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':7' == 'invoice' %}active{% endif %}" href="{% url 'sales:invoice_list' %}">
+            <i class="bi bi-cash-stack"></i><span>Invoices</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Purchasing #}
+    {% if perms.purchasing.view_purchaseorder or perms.purchasing.view_goodsreceipt %}
+    <div class="nav-section">Purchasing</div>
+    <div class="nav-group {% if section == 'purchasing' %}open{% endif %}">
+      <button type="button" class="nav-group-btn" data-active="{% if section == 'purchasing' %}1{% else %}0{% endif %}" aria-expanded="false">
+        <i class="bi bi-bag-check"></i><span>Purchasing</span><i class="bi bi-caret-down-fill"></i>
+      </button>
+      <div class="group-links">
+        {% if perms.purchasing.view_purchaseorder %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':2' == 'po' %}active{% endif %}" href="{% url 'purchasing:po_list' %}">
+            <i class="bi bi-file-earmark-text"></i><span>Purchase Orders</span>
+          </a>
+        {% endif %}
+        {% if perms.purchasing.view_goodsreceipt %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':8' == 'receipt' %}active{% endif %}" href="{% url 'purchasing:receipt_list' %}">
+            <i class="bi bi-truck"></i><span>Goods Receipts</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Production #}
+    {% if perms.production.view_printjob %}
+    <div class="nav-section">Production</div>
+    <div class="nav-group {% if section == 'production' %}open{% endif %}">
+      <button type="button" class="nav-group-btn" data-active="{% if section == 'production' %}1{% else %}0{% endif %}" aria-expanded="false">
+        <i class="bi bi-gear-wide-connected"></i><span>Production</span><i class="bi bi-caret-down-fill"></i>
+      </button>
+      <div class="group-links">
+        {% if perms.production.view_printjob %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':3' == 'job' %}active{% endif %}" href="{% url 'production:job_list' %}">
+            <i class="bi bi-file-earmark-richtext"></i><span>Print Jobs</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Machines #}
+    {% if perms.machines.view_machine %}
+    <div class="nav-section">Machines</div>
+    <div class="nav-group {% if section == 'machines' %}open{% endif %}">
+      <button type="button" class="nav-group-btn" data-active="{% if section == 'machines' %}1{% else %}0{% endif %}" aria-expanded="false">
+        <i class="bi bi-cpu"></i><span>Machines</span><i class="bi bi-caret-down-fill"></i>
+      </button>
+      <div class="group-links">
+        {% if perms.machines.view_machine %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':7' == 'machine' %}active{% endif %}" href="{% url 'machines:machine_list' %}">
+            <i class="bi bi-cpu"></i><span>Machine List</span>
+          </a>
+        {% endif %}
+        {% if perms.machines.view_maintenancerecord %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':11' == 'maintenance' %}active{% endif %}" href="{% url 'machines:maintenance_list' %}">
+            <i class="bi bi-tools"></i><span>Maintenance</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Finance #}
+    {% if perms.finance.view_expense %}
+    <div class="nav-section">Finance</div>
+    <div class="nav-group {% if section == 'finance' %}open{% endif %}">
+      <button type="button" class="nav-group-btn" data-active="{% if section == 'finance' %}1{% else %}0{% endif %}" aria-expanded="false">
+        <i class="bi bi-wallet2"></i><span>Finance</span><i class="bi bi-caret-down-fill"></i>
+      </button>
+      <div class="group-links">
+        {% if perms.finance.view_expense %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':7' == 'expense' %}active{% endif %}" href="{% url 'finance:expense_list' %}">
+            <i class="bi bi-receipt"></i><span>Expenses</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Organization #}
+    {% if perms.organizations.view_organization or perms.organizations.add_branch or perms.organizations.view_branch %}
+    <div class="nav-section">Administration</div>
+    <div class="nav-group {% if section == 'organization' %}open{% endif %}">
+      <button type="button" class="nav-group-btn" data-active="{% if section == 'organization' %}1{% else %}0{% endif %}" aria-expanded="false">
+        <i class="bi bi-buildings"></i><span>Organization</span><i class="bi bi-caret-down-fill"></i>
+      </button>
+      <div class="group-links">
+        {% if perms.organizations.view_organization %}
+          <a class="nav-link {% if request.resolver_match.url_name == 'org_detail' or request.resolver_match.url_name == 'org_update' %}active{% endif %}" href="{% url 'organizations:org_detail' %}">
+            <i class="bi bi-building"></i><span>Settings</span>
+          </a>
+        {% endif %}
+        {% if perms.organizations.view_branch %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':6' == 'branch' %}active{% endif %}" href="{% url 'organizations:branch_list' %}">
+            <i class="bi bi-diagram-3"></i><span>Branches</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Access Control #}
+    {% if perms.accounts.can_manage_users or perms.accounts.can_manage_roles %}
+    <div class="nav-group {% if section == 'accounts' %}open{% endif %}">
+      <button type="button" class="nav-group-btn" data-active="{% if section == 'accounts' %}1{% else %}0{% endif %}" aria-expanded="false">
+        <i class="bi bi-shield-lock"></i><span>Access Control</span><i class="bi bi-caret-down-fill"></i>
+      </button>
+      <div class="group-links">
+        {% if perms.accounts.can_manage_users %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':4' == 'user' %}active{% endif %}" href="{% url 'accounts:user_list' %}">
+            <i class="bi bi-people"></i><span>Users</span>
+          </a>
+        {% endif %}
+        {% if perms.accounts.can_manage_roles %}
+          <a class="nav-link {% if request.resolver_match.url_name|slice:':4' == 'role' %}active{% endif %}" href="{% url 'accounts:role_list' %}">
+            <i class="bi bi-person-gear"></i><span>Roles</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Audit #}
+    {% if perms.audit.can_view_audit_logs %}
+    <div class="nav-section">Governance</div>
+    <div class="nav-group">
+      <a class="nav-link {% if request.resolver_match.url_name == 'audit_log_list' %}active{% endif %}" href="{% url 'audit_log_list' %}">
+        <i class="bi bi-journal-text"></i><span>Audit Trail</span>
+      </a>
+    </div>
+    {% endif %}
+
+    {# Django admin backend (authorized staff only) #}
+    {% if user.is_active and user.is_staff %}
+    <div class="nav-section">Backend</div>
+    <div class="nav-group">
+      <a class="nav-link" href="{% url 'admin:index' %}" target="_blank" rel="noopener">
+        <i class="bi bi-gear-wide-connected"></i><span>Django admin</span>
+        <i class="bi bi-box-arrow-up-right ms-auto small opacity-50"></i>
+      </a>
+    </div>
+    {% endif %}
+  </nav>
+
+  <div class="erp-sidebar-footer">Printing &amp; Business Management ERP &middot; v1</div>
+</aside>

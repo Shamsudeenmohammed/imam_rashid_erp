@@ -1,0 +1,50 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>{% block title %}YADA TECH X SMT{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/font/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="erp-body">
+<div class="erp-wrapper d-flex">
+  {% if user.is_authenticated %}
+    {% include "partials/sidebar.html" %}
+    <div id="sidebarBackdrop" class="erp-sidebar-backdrop"></div>
+  {% endif %}
+
+  <div class="erp-main flex-grow-1">
+    {% if user.is_authenticated %}
+      {% include "partials/topbar.html" %}
+    {% endif %}
+
+    {% if messages %}
+      <div class="container-fluid pt-3">
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show erp-alert" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main id="erpMain" class="erp-content">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="erp-footer text-center text-muted small py-3">
+      &copy; {% now "Y" %} {{ erp_organization.name|default:"YADA TECH X SMT" }} &middot; Printing &amp; Business Management ERP
+    </footer>
+  </div>
+</div>
+
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

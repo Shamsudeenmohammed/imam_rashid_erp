@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ user.display_name }} &middot; Users{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'accounts:user_list' %}">Users</a></li>
+    <li class="breadcrumb-item active">{{ user.display_name }}</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-title d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <div>
+    <h1>{{ user.display_name }}</h1>
+    <span class="text-muted">@{{ user.username }}
+      {% if user.is_account_owner %}&middot; Account owner{% endif %}
+      {% if user.is_superuser %}&middot; Superuser{% endif %}
+    </span>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:user_password' user.pk %}"><i class="bi bi-key"></i> Reset password</a>
+    <a class="btn btn-sm btn-primary" href="{% url 'accounts:user_update' user.pk %}"><i class="bi bi-pencil"></i> Edit user</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="erp-card h-100">
+      <div class="card-header"><strong>Profile</strong></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-4 col-sm-5">Full name</dt><dd class="col-8 col-sm-7">{{ user.get_full_name|default:"—" }}</dd>
+          <dt class="col-4 col-sm-5">Username</dt><dd class="col-8 col-sm-7">@{{ user.username }}</dd>
+          <dt class="col-4 col-sm-5">Email</dt><dd class="col-8 col-sm-7">{{ user.email|default:"—" }}</dd>
+          <dt class="col-4 col-sm-5">Phone</dt><dd class="col-8 col-sm-7">{{ user.phone|default:"—" }}</dd>
+          <dt class="col-4 col-sm-5">Job title</dt><dd class="col-8 col-sm-7">{{ user.job_title|default:"—" }}</dd>
+          <dt class="col-4 col-sm-5">Organization</dt><dd class="col-8 col-sm-7">{{ user.organization.name|default:"—" }}</dd>
+          <dt class="col-4 col-sm-5">Status</dt>
+          <dd class="col-8 col-sm-7">{% if user.is_active %}<span class="badge badge-soft-success">Active</span>{% else %}<span class="badge badge-soft-secondary">Inactive</span>{% endif %}</dd>
+          <dt class="col-4 col-sm-5">Member since</dt><dd class="col-8 col-sm-7">{{ user.date_joined|date:"d M Y" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="erp-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Branch access</strong>
+        <span class="text-muted small">{{ accesses|length }} assignment{{ accesses|length|pluralize }}</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive"><table class="table table-hover erp-table mb-0">
+          <thead><tr><th>Branch</th><th>Roles</th><th>Default</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for access in accesses %}
+              <tr>
+                <td><a href="{% url 'organizations:branch_detail' access.branch_id %}">{{ access.branch.name }}</a></td>
+                <td>
+                  {% for role in access.roles.all %}
+                    <span class="badge badge-soft-info me-1">{{ role.name }}</span>
+                  {% empty %}
+                    <span class="text-muted">No roles</span>
+                  {% endfor %}
+                </td>
+                <td>{% if access.is_primary %}<span class="badge badge-soft-warning"><i class="bi bi-star-fill"></i></span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                <td>
+                  {% if access.is_active %}<span class="badge badge-soft-success">Active</span>
+                  {% else %}<span class="badge badge-soft-secondary">Revoked</span>{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4">{% include "partials/empty_row.html" with text="No branch access assigned yet." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="erp-card">
+      <div class="card-header"><strong>Recent activity</strong></div>
+      <div class="card-body p-0">
+        <div class="table-responsive"><table class="table erp-table mb-0">
+          <thead><tr><th>When</th><th>Action</th><th>Record</th><th>Message</th></tr></thead>
+          <tbody>
+            {% for entry in audit_entries %}
+              <tr>
+                <td class="text-nowrap">{{ entry.created_at|date:"d M Y H:i" }}</td>
+                <td><span class="badge badge-soft-secondary">{{ entry.action }}</span></td>
+                <td>{{ entry.object_repr }}</td>
+                <td class="text-muted small">{{ entry.message }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4">{% include "partials/empty_row.html" with text="No activity recorded yet." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

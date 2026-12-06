@@ -1,0 +1,151 @@
+{% extends "storefront/base.html" %}
+{% load storefront_extras %}
+
+{% block title %}Your cart — {{ store_profile.display_brand }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-small">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'storefront:home' %}">Home</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>Cart</span>
+    </nav>
+    <span class="eyebrow">Almost yours</span>
+    <h1>Your cart</h1>
+    <p>{% if lines %}{{ cart.total_quantity }} item{{ cart.total_quantity|pluralize }} ready for checkout.{% else %}Nothing here yet — let's fix that.{% endif %}</p>
+  </div>
+</section>
+
+<section class="section cart-section">
+  <div class="container">
+    {% if lines %}
+      <div class="cart-layout">
+        <div class="cart-lines">
+          <div class="cart-lines-head">
+            <span>Product</span>
+            <span>Quantity</span>
+            <span>Total</span>
+          </div>
+
+          {% for line in lines %}
+            <div class="cart-line" data-cart-line="{{ line.product.pk }}">
+              <a class="cart-line-media" href="{{ line.product.get_absolute_url }}" aria-label="View {{ line.product.name }}">
+                {% if line.product.storefront_image %}
+                  <img src="{{ line.product.storefront_image.url }}" alt="{{ line.product.name }}">
+                {% else %}
+                  <span class="product-placeholder product-placeholder-small">
+                    <span class="placeholder-grid" aria-hidden="true"></span>
+                    <span class="placeholder-initials">{{ line.product.name|slice:":2"|upper }}</span>
+                  </span>
+                {% endif %}
+              </a>
+
+              <div class="cart-line-info">
+                <span class="product-category">{{ line.product.category.name|default:"Print studio" }}</span>
+                <h3><a href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a></h3>
+                <p class="cart-line-unit">{{ line.unit_price|money:store_currency }} <span>/ {{ line.product.unit }}</span></p>
+
+                <form method="post" action="{% url 'storefront:cart_remove' %}" data-remove-item>
+                  {% csrf_token %}
+                  <input type="hidden" name="product_id" value="{{ line.product.pk }}">
+                  <button type="submit" class="remove-link"><i class="bi bi-trash3"></i> Remove</button>
+                </form>
+              </div>
+
+              <div class="cart-line-qty">
+                <form method="post" action="{% url 'storefront:cart_update' %}" class="cart-qty-form" data-cart-line-form>
+                  {% csrf_token %}
+                  <input type="hidden" name="product_id" value="{{ line.product.pk }}">
+                  <div class="qty-stepper qty-stepper-small" data-qty-stepper>
+                    <button type="submit" name="delta" value="-1" class="qty-btn" aria-label="Decrease {{ line.product.name }} quantity">−</button>
+                    <label class="visually-hidden" for="qty{{ line.product.pk }}">Quantity for {{ line.product.name }}</label>
+                    <input id="qty{{ line.product.pk }}" type="number" name="quantity" value="{{ line.quantity }}" min="1" max="99" inputmode="numeric" data-qty-input>
+                    <button type="submit" name="delta" value="1" class="qty-btn" aria-label="Increase {{ line.product.name }} quantity">+</button>
+                  </div>
+                  <noscript><button type="submit" class="qty-update-btn">Update</button></noscript>
+                </form>
+              </div>
+
+              <div class="cart-line-total">
+                <span data-line-total="{{ line.line_total }}">{{ line.line_total|money:store_currency }}</span>
+              </div>
+            </div>
+          {% endfor %}
+
+          <div class="cart-continue">
+            <a href="{% url 'storefront:shop' %}" class="text-link"><i class="bi bi-arrow-left"></i> Continue shopping</a>
+          </div>
+        </div>
+
+        <aside class="cart-summary" data-cart-summary data-delivery-fee="{{ store_profile.delivery_fee }}" data-free-threshold="{{ store_profile.free_delivery_threshold }}" data-currency="{{ store_currency }}">
+          <h2>Order summary</h2>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong data-cart-subtotal="{{ subtotal }}">{{ subtotal|money:store_currency }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Delivery</span>
+            <strong data-cart-delivery>{% if delivery_estimate == 0 %}Free{% else %}From {{ delivery_estimate|money:store_currency }}{% endif %}</strong>
+          </div>
+          <p class="summary-note">Delivery is confirmed at checkout based on your address or pickup choice.</p>
+
+          {% if store_profile.free_delivery_threshold %}
+            {% if free_delivery_remaining > 0 %}
+              <div class="free-delivery-meter">
+                <p>You're <strong>{{ free_delivery_remaining|money:store_currency }}</strong> away from free delivery.</p>
+                <div class="progress" role="progressbar" aria-label="Progress towards free delivery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{% widthratio subtotal store_profile.free_delivery_threshold 100 %}">
+                  <span style="width: {% widthratio subtotal store_profile.free_delivery_threshold 100 %}%"></span>
+                </div>
+              </div>
+            {% else %}
+              <p class="free-delivery-unlocked"><i class="bi bi-check-circle-fill"></i> You've unlocked free delivery.</p>
+            {% endif %}
+          {% endif %}
+
+          <div class="summary-total">
+            <span>Estimated total</span>
+            <strong data-cart-total="{{ estimated_total }}">{{ estimated_total|money:store_currency }}</strong>
+          </div>
+
+          <a href="{% url 'storefront:checkout' %}" class="btn btn-accent btn-lg btn-block">
+            Proceed to checkout <i class="bi bi-arrow-right"></i>
+          </a>
+
+          <div class="summary-trust">
+            <span><i class="bi bi-shield-lock"></i> Secure Paystack checkout</span>
+            <span><i class="bi bi-truck"></i> Pickup or delivery</span>
+            <span><i class="bi bi-arrow-repeat"></i> Easy reorders</span>
+          </div>
+        </aside>
+      </div>
+    {% else %}
+      <div class="empty-state empty-state-cart">
+        <span class="empty-icon"><i class="bi bi-bag"></i></span>
+        <h2>Your cart is feeling light</h2>
+        <p>Browse the studio and add a few things. Your future self will thank you.</p>
+        <a href="{% url 'storefront:shop' %}" class="btn btn-accent btn-lg">Start shopping <i class="bi bi-arrow-right"></i></a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% if recommended %}
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">While you're here</span>
+        <h2>You might also like</h2>
+      </div>
+      <a href="{% url 'storefront:shop' %}" class="text-link">Shop all <i class="bi bi-arrow-up-right"></i></a>
+    </div>
+    <div class="product-grid">
+      {% for product in recommended %}
+        {% include "storefront/partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

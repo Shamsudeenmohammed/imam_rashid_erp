@@ -1,0 +1,197 @@
+{% extends "storefront/base.html" %}
+{% load storefront_extras %}
+
+{% block title %}Checkout — {{ store_profile.display_brand }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-small">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'storefront:home' %}">Home</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <a href="{% url 'storefront:cart' %}">Cart</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>Checkout</span>
+    </nav>
+    <span class="eyebrow">Secure checkout</span>
+    <h1>Almost there.</h1>
+    <p>Tell us where to send your order, then pay securely with Paystack.</p>
+
+    <ol class="checkout-steps" aria-label="Checkout progress">
+      <li class="done"><span><i class="bi bi-check-lg"></i></span> Cart</li>
+      <li class="active"><span>2</span> Details</li>
+      <li><span>3</span> Payment</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section checkout-section">
+  <div class="container checkout-layout">
+    <form method="post" class="checkout-form" data-checkout-form novalidate>
+      {% csrf_token %}
+      {{ form.website }}
+
+      {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <div>
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <section class="checkout-card">
+        <div class="checkout-card-head">
+          <span class="checkout-step-number">01</span>
+          <div>
+            <h2>Contact details</h2>
+            <p>So we can keep you updated about your order.</p>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field form-field-full">
+            <label for="{{ form.customer_name.id_for_label }}">Full name <span>*</span></label>
+            {{ form.customer_name }}
+            {% for error in form.customer_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.email.id_for_label }}">Email address <span>*</span></label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.phone.id_for_label }}">Phone number <span>*</span></label>
+            {{ form.phone }}
+            {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="checkout-card">
+        <div class="checkout-card-head">
+          <span class="checkout-step-number">02</span>
+          <div>
+            <h2>Delivery</h2>
+            <p>Pick up from the studio or let us bring it to you.</p>
+          </div>
+        </div>
+
+        <div class="delivery-options" role="radiogroup" aria-label="Delivery method">
+          {% for radio in form.delivery_method %}
+            <label class="delivery-option" data-delivery-option="{{ radio.data.value }}">
+              {{ radio.tag }}
+              <span class="delivery-option-icon">
+                {% if radio.data.value == 'PICKUP' %}<i class="bi bi-shop"></i>{% else %}<i class="bi bi-truck"></i>{% endif %}
+              </span>
+              <span class="delivery-option-copy">
+                <strong>{{ radio.choice_label }}</strong>
+                <small>{% if radio.data.value == 'PICKUP' %}Ready when you are — no delivery fee.{% else %}Delivered to your door, anywhere in Ghana.{% endif %}</small>
+              </span>
+              <span class="delivery-option-price">
+                {% if radio.data.value == 'PICKUP' %}Free{% else %}{{ profile.delivery_fee|money:store_currency }}{% endif %}
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for error in form.delivery_method.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+        <div class="delivery-address-fields {% if form.delivery_method.value == 'PICKUP' %}is-hidden{% endif %}" data-address-fields>
+          <div class="form-field">
+            <label for="{{ form.address.id_for_label }}">Delivery address <span>*</span></label>
+            {{ form.address }}
+            {% for error in form.address.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.city.id_for_label }}">City / town <span>*</span></label>
+            {{ form.city }}
+            {% for error in form.city.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <div class="form-field form-field-full">
+          <label for="{{ form.notes.id_for_label }}">Order notes <span class="optional">(optional)</span></label>
+          {{ form.notes }}
+        </div>
+      </section>
+
+      <section class="checkout-card payment-card">
+        <div class="checkout-card-head">
+          <span class="checkout-step-number">03</span>
+          <div>
+            <h2>Payment</h2>
+            <p>You'll be redirected to Paystack to pay securely.</p>
+          </div>
+        </div>
+
+        <div class="paystack-box">
+          <div class="paystack-mark"><i class="bi bi-shield-lock-fill"></i> Paystack</div>
+          <div class="paystack-copy">
+            <strong>Pay with card, mobile money or bank</strong>
+            <p>Your payment is encrypted and processed by Paystack. We never see your card details.</p>
+          </div>
+          <div class="paystack-methods" aria-label="Payment methods">
+            <span>Visa</span><span>Mastercard</span><span>MoMo</span><span>Bank</span>
+          </div>
+        </div>
+
+        {% if store_demo_mode %}
+          <div class="demo-note">
+            <i class="bi bi-flask"></i>
+            <span><strong>Demo mode is on.</strong> No real money will be charged. You'll be able to simulate a successful payment on the next step.</span>
+          </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-accent btn-lg btn-block checkout-pay-btn" data-pay-button data-total="{{ total }}">
+          Continue to payment — {{ total|money:store_currency }} <i class="bi bi-arrow-right"></i>
+        </button>
+        <p class="checkout-terms">By placing this order you agree to be contacted about your order. Need help? <a href="{% url 'storefront:contact' %}">Talk to us</a>.</p>
+      </section>
+    </form>
+
+    <aside class="checkout-summary" data-summary data-subtotal="{{ subtotal }}" data-delivery-fee="{{ profile.delivery_fee }}" data-free-threshold="{{ store_profile.free_delivery_threshold }}" data-currency="{{ store_currency }}">
+      <h2>Your order</h2>
+      <div class="checkout-summary-items">
+        {% for line in lines %}
+          <div class="checkout-summary-item">
+            <span class="checkout-summary-media">
+              {% if line.product.storefront_image %}
+                <img src="{{ line.product.storefront_image.url }}" alt="{{ line.product.name }}">
+              {% else %}
+                <span class="product-placeholder product-placeholder-tiny">
+                  <span class="placeholder-initials">{{ line.product.name|slice:":2"|upper }}</span>
+                </span>
+              {% endif %}
+              <span class="checkout-summary-qty">{{ line.quantity }}</span>
+            </span>
+            <span class="checkout-summary-name">{{ line.product.name }}<small>{{ line.unit_price|money:store_currency }} / {{ line.product.unit }}</small></span>
+            <span class="checkout-summary-price">{{ line.line_total|money:store_currency }}</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong data-summary-subtotal>{{ subtotal|money:store_currency }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Delivery</span>
+        <strong data-summary-delivery>{{ delivery_fee|money:store_currency }}</strong>
+      </div>
+      {% if store_profile.free_delivery_threshold %}
+        <p class="summary-note" data-free-note>{% if free_delivery_remaining > 0 %}Add {{ free_delivery_remaining|money:store_currency }} more for free delivery.{% else %}Free delivery unlocked.{% endif %}</p>
+      {% endif %}
+      <div class="summary-total">
+        <span>Total</span>
+        <strong data-summary-total>{{ total|money:store_currency }}</strong>
+      </div>
+
+      <div class="checkout-summary-trust">
+        <span><i class="bi bi-shield-check"></i> Secured by Paystack</span>
+        <span><i class="bi bi-arrow-repeat"></i> Easy reorders</span>
+        <span><i class="bi bi-chat-heart"></i> Real human support</span>
+      </div>
+      <a href="{% url 'storefront:cart' %}" class="text-link summary-back"><i class="bi bi-arrow-left"></i> Edit cart</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

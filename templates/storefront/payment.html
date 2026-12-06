@@ -1,0 +1,132 @@
+{% extends "storefront/base.html" %}
+{% load storefront_extras %}
+
+{% block title %}Pay for order {{ order.reference }} — {{ store_profile.display_brand }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-small">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'storefront:home' %}">Home</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <a href="{% url 'storefront:cart' %}">Cart</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>Payment</span>
+    </nav>
+    <span class="eyebrow">One last step</span>
+    <h1>Complete your payment.</h1>
+    <p>Your order is saved. Pay securely to send it to the studio.</p>
+
+    <ol class="checkout-steps" aria-label="Checkout progress">
+      <li class="done"><span><i class="bi bi-check-lg"></i></span> Cart</li>
+      <li class="done"><span><i class="bi bi-check-lg"></i></span> Details</li>
+      <li class="active"><span>3</span> Payment</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section payment-section">
+  <div class="container payment-layout">
+    <div class="payment-card">
+      <div class="payment-card-head">
+        <span class="payment-icon"><i class="bi bi-shield-lock-fill"></i></span>
+        <div>
+          <span class="eyebrow">Secure payment</span>
+          <h2>Pay {{ order.total|money:order.currency }}</h2>
+        </div>
+      </div>
+
+      <div class="order-reference-box">
+        <div>
+          <span>Order reference</span>
+          <strong>{{ order.reference }}</strong>
+        </div>
+        <button type="button" class="copy-btn" data-copy="{{ order.reference }}" aria-label="Copy order reference">
+          <i class="bi bi-copy"></i> Copy
+        </button>
+      </div>
+
+      {% if order.status == 'FAILED' %}
+        <div class="payment-status-note warning">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span>Your previous payment attempt didn't complete. You can try again below — your order is still saved.</span>
+        </div>
+      {% endif %}
+
+      {% if demo_mode %}
+        <div class="demo-note">
+          <i class="bi bi-flask"></i>
+          <span><strong>Demo mode.</strong> Paystack keys are not configured, so this button simulates a successful payment. No real money is charged.</span>
+        </div>
+        <form method="post" action="{% url 'storefront:payment_demo' order.reference %}" data-payment-form>
+          {% csrf_token %}
+          <button type="submit" class="btn btn-accent btn-lg btn-block" data-submit-button>
+            <span class="btn-label">Simulate successful payment</span>
+            <span class="btn-loading"><i class="bi bi-arrow-repeat"></i> Processing…</span>
+          </button>
+        </form>
+      {% elif paystack_ready %}
+        <form method="post" action="{% url 'storefront:payment_initialize' order.reference %}" data-payment-form>
+          {% csrf_token %}
+          <button type="submit" class="btn btn-accent btn-lg btn-block" data-submit-button>
+            <span class="btn-label">Pay {{ order.total|money:order.currency }} with Paystack <i class="bi bi-arrow-right"></i></span>
+            <span class="btn-loading"><i class="bi bi-arrow-repeat"></i> Redirecting to Paystack…</span>
+          </button>
+        </form>
+        <p class="payment-redirect-note"><i class="bi bi-box-arrow-up-right"></i> You'll be redirected to Paystack to complete payment, then brought back here.</p>
+      {% else %}
+        <div class="form-alert" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <div>
+            <p><strong>Payments aren't configured yet.</strong></p>
+            <p>Please contact the studio to complete this order, or try again later.</p>
+          </div>
+        </div>
+        <a href="{% url 'storefront:contact' %}?subject=Payment%20help%20for%20{{ order.reference|urlencode }}" class="btn btn-ink btn-block">Contact the studio</a>
+      {% endif %}
+
+      <div class="payment-methods">
+        <span>Paystack</span><span>Visa</span><span>Mastercard</span><span>MTN MoMo</span><span>Telecel Cash</span><span>AT Money</span>
+      </div>
+
+      <p class="payment-help">Trouble paying? <a href="{% url 'storefront:contact' %}?subject=Payment%20help%20for%20{{ order.reference|urlencode }}">Contact us</a> with your order reference and we'll help.</p>
+    </div>
+
+    <aside class="checkout-summary payment-summary">
+      <h2>Order summary</h2>
+      <div class="checkout-summary-items">
+        {% for item in items %}
+          <div class="checkout-summary-item">
+            <span class="checkout-summary-media">
+              {% if item.product.storefront_image %}
+                <img src="{{ item.product.storefront_image.url }}" alt="{{ item.name }}">
+              {% else %}
+                <span class="product-placeholder product-placeholder-tiny">
+                  <span class="placeholder-initials">{{ item.name|slice:":2"|upper }}</span>
+                </span>
+              {% endif %}
+              <span class="checkout-summary-qty">{{ item.quantity }}</span>
+            </span>
+            <span class="checkout-summary-name">{{ item.name }}<small>{{ item.unit_price|money:order.currency }} / {{ item.unit }}</small></span>
+            <span class="checkout-summary-price">{{ item.line_total|money:order.currency }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="summary-row"><span>Subtotal</span><strong>{{ order.subtotal|money:order.currency }}</strong></div>
+      <div class="summary-row"><span>Delivery</span><strong>{{ order.delivery_fee|money:order.currency }}</strong></div>
+      <div class="summary-total"><span>Total</span><strong>{{ order.total|money:order.currency }}</strong></div>
+
+      <div class="payment-summary-details">
+        <div><span>Name</span><strong>{{ order.customer_name }}</strong></div>
+        <div><span>Email</span><strong>{{ order.email }}</strong></div>
+        <div><span>Receive by</span><strong>{{ order.delivery_label }}</strong></div>
+        {% if order.delivery_method == 'DELIVERY' %}
+          <div><span>Address</span><strong>{{ order.delivery_address }}</strong></div>
+        {% endif %}
+      </div>
+
+      <a href="{% url 'storefront:shop' %}" class="text-link summary-back"><i class="bi bi-arrow-left"></i> Continue shopping</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

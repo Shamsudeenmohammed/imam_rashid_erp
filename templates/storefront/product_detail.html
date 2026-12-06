@@ -1,0 +1,214 @@
+{% extends "storefront/base.html" %}
+{% load storefront_extras %}
+
+{% block title %}{{ product.name }} — {{ store_profile.display_brand }}{% endblock %}
+{% block meta_description %}{{ product.description|default:product.notes|striptags|truncatechars:160 }}{% endblock %}
+
+{% block content %}
+<section class="product-page">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'storefront:home' %}">Home</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <a href="{% url 'storefront:shop' %}">Products</a>
+      {% if product.category %}
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        <a href="{% url 'storefront:shop' %}?category={{ product.category.pk }}">{{ product.category.name }}</a>
+      {% endif %}
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>{{ product.name }}</span>
+    </nav>
+
+    <div class="product-detail-grid">
+      <div class="product-gallery">
+        <div class="product-main-media">
+          {% if product.storefront_image %}
+            <img id="productMainImage" src="{{ product.storefront_image.url }}" alt="{{ product.name }}">
+          {% else %}
+            <span class="product-placeholder product-placeholder-large">
+              <span class="placeholder-grid" aria-hidden="true"></span>
+              <span class="placeholder-initials">{{ product.name|slice:":2"|upper }}</span>
+              <i class="bi {% if product.kind == 'SERVICE' %}bi-stars{% elif product.kind == 'FINISHED' %}bi-laptop{% elif product.kind == 'ITEM' %}bi-mouse{% else %}bi-printer{% endif %}" aria-hidden="true"></i>
+            </span>
+          {% endif %}
+          {% if product.is_on_sale %}
+            <span class="product-badge product-badge-sale">-{{ product.discount_percent }}% off</span>
+          {% elif product.badge %}
+            <span class="product-badge">{{ product.badge }}</span>
+          {% endif %}
+        </div>
+
+        {% if gallery or product.image %}
+          <div class="product-thumbs" aria-label="Product images">
+            {% if product.image %}
+              <button type="button" class="product-thumb active" data-gallery-thumb data-src="{{ product.image.url }}" aria-label="View main product image">
+                <img src="{{ product.image.url }}" alt="{{ product.name }} thumbnail">
+              </button>
+            {% endif %}
+            {% for image in gallery %}
+              <button type="button" class="product-thumb {% if not product.image and forloop.first %}active{% endif %}" data-gallery-thumb data-src="{{ image.image.url }}" aria-label="View {{ image.alt_text|default:product.name }} image">
+                <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }} thumbnail">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="product-media-note">
+          <i class="bi bi-palette"></i>
+          <span>Colours on screen are a guide. We're happy to send a physical proof for custom work.</span>
+        </div>
+      </div>
+
+      <div class="product-detail-info">
+        <div class="product-detail-top">
+          {% if product.category %}
+            <a href="{% url 'storefront:shop' %}?category={{ product.category.pk }}" class="product-category">{{ product.category.name }}</a>
+          {% else %}
+            <span class="product-category">Print studio</span>
+          {% endif %}
+          <span class="stock-pill"><span class="stock-dot" aria-hidden="true"></span>{% if product.is_service %}Book a service{% else %}Available to order{% endif %}</span>
+        </div>
+
+        <h1>{{ product.name }}</h1>
+        <div class="product-detail-price">
+          {% if product.selling_price > 0 %}
+            <span class="price-current">{{ product.selling_price|money:store_currency }}</span>
+            {% if product.is_on_sale %}<span class="price-old">{{ product.compare_at_price|money:store_currency }}</span>{% endif %}
+            <span class="price-unit">per {{ product.unit }}</span>
+          {% else %}
+            <span class="price-quote">Custom quote</span>
+          {% endif %}
+        </div>
+
+        <div class="product-detail-description">
+          {% if product.description %}
+            {{ product.description|linebreaks }}
+          {% elif product.notes %}
+            {{ product.notes|linebreaks }}
+          {% else %}
+            <p>Quality print, finished with care in our studio. Add it to your cart or get in touch if you'd like to talk through options.</p>
+          {% endif %}
+        </div>
+
+        {% if product.code %}
+          <p class="product-sku">SKU: {{ product.code }} &middot; {{ product.kind_label }}</p>
+        {% endif %}
+
+        {% if is_quote_only %}
+          <div class="quote-panel">
+            <span class="quote-icon"><i class="bi bi-chat-square-text"></i></span>
+            <div>
+              <strong>This one is priced per project.</strong>
+              <p>Tell us the size, quantity and finish you have in mind and we'll send a clear quote.</p>
+            </div>
+            <a href="{% url 'storefront:contact' %}?subject=Quote%20for%20{{ product.name|urlencode }}" class="btn btn-accent">Request a quote</a>
+          </div>
+        {% else %}
+          <form method="post" action="{% url 'storefront:cart_add' product.pk %}" class="product-buy-form" data-add-to-cart>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <div class="buy-row">
+              <div class="qty-stepper" data-qty-stepper>
+                <button type="button" class="qty-btn" data-qty-minus aria-label="Decrease quantity">−</button>
+                <label class="visually-hidden" for="productQuantity">Quantity</label>
+                <input id="productQuantity" type="number" name="quantity" value="{{ cart_quantity|default:1 }}" min="1" max="{{ max_quantity }}" inputmode="numeric" data-qty-input>
+                <button type="button" class="qty-btn" data-qty-plus aria-label="Increase quantity">+</button>
+              </div>
+              <button type="submit" name="action" value="add" class="btn btn-ink btn-lg add-to-cart-btn">
+                <i class="bi bi-bag-plus"></i> Add to cart
+              </button>
+            </div>
+            <button type="submit" name="action" value="buy" class="btn btn-accent btn-lg buy-now-btn">
+              Buy now <i class="bi bi-arrow-right"></i>
+            </button>
+            {% if cart_quantity %}
+              <p class="in-cart-note"><i class="bi bi-check-circle-fill"></i> You already have {{ cart_quantity }} in your cart. <a href="{% url 'storefront:cart' %}">View cart</a></p>
+            {% endif %}
+          </form>
+        {% endif %}
+
+        <div class="product-trust-list">
+          <div class="product-trust">
+            <i class="bi bi-shield-lock"></i>
+            <span><strong>Secure checkout</strong><small>Paystack encrypted payment</small></span>
+          </div>
+          <div class="product-trust">
+            <i class="bi bi-gem"></i>
+            <span><strong>Quality guaranteed</strong><small>We check every job before it leaves</small></span>
+          </div>
+          <div class="product-trust">
+            <i class="bi bi-truck"></i>
+            <span><strong>Pickup or delivery</strong><small>{% if store_profile.free_delivery_threshold %}Free delivery over {{ store_profile.free_delivery_threshold|money:store_currency }}{% else %}Nationwide delivery available{% endif %}</small></span>
+          </div>
+          <div class="product-trust">
+            <i class="bi bi-chat-heart"></i>
+            <span><strong>Real human help</strong><small>Questions? We're a message away</small></span>
+          </div>
+        </div>
+
+        <div class="product-accordion">
+          <details open>
+            <summary>Description &amp; details <i class="bi bi-chevron-down"></i></summary>
+            <div class="accordion-body">
+              {% if product.description %}
+                {{ product.description|linebreaks }}
+              {% else %}
+                <p>{{ product.name }} is made to order by our studio team. Talk to us about finishes, quantities and timelines if you need something specific.</p>
+              {% endif %}
+              <ul class="detail-list">
+                <li><span>Product type</span><strong>{{ product.kind_label }}</strong></li>
+                <li><span>Unit</span><strong>{{ product.unit }}</strong></li>
+                {% if product.code %}<li><span>SKU</span><strong>{{ product.code }}</strong></li>{% endif %}
+              </ul>
+            </div>
+          </details>
+          <details>
+            <summary>Delivery &amp; pickup <i class="bi bi-chevron-down"></i></summary>
+            <div class="accordion-body">
+              <p>Choose delivery at checkout, or pick your order up from the studio. {% if store_profile.free_delivery_threshold %}Delivery is free on orders over {{ store_profile.free_delivery_threshold|money:store_currency }}; otherwise it is {{ store_profile.delivery_fee|money:store_currency }}.{% endif %}</p>
+              {% if store_profile.display_address %}<p><strong>Studio:</strong> {{ store_profile.display_address|linebreaksbr }}</p>{% endif %}
+              {% if store_profile.business_hours %}<p><strong>Opening hours:</strong><br>{{ store_profile.business_hours|linebreaksbr }}</p>{% endif %}
+            </div>
+          </details>
+          <details>
+            <summary>How ordering works <i class="bi bi-chevron-down"></i></summary>
+            <div class="accordion-body">
+              <ol class="steps-list">
+                <li><span>1</span>Add what you need to your cart.</li>
+                <li><span>2</span>Check out securely with Paystack.</li>
+                <li><span>3</span>We confirm the details and get to work.</li>
+                <li><span>4</span>Pick up or receive your finished order.</li>
+              </ol>
+            </div>
+          </details>
+          <details>
+            <summary>Our promise <i class="bi bi-chevron-down"></i></summary>
+            <div class="accordion-body">
+              <p>We care about how your print looks and feels. If something isn't right, contact us with your order reference and we'll make it right.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related_products %}
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">You might also like</span>
+        <h2>More from the studio</h2>
+      </div>
+      <a href="{% url 'storefront:shop' %}" class="text-link">Shop all <i class="bi bi-arrow-up-right"></i></a>
+    </div>
+    <div class="product-grid">
+      {% for product in related_products %}
+        {% include "storefront/partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

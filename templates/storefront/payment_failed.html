@@ -1,0 +1,102 @@
+{% extends "storefront/base.html" %}
+{% load storefront_extras %}
+
+{% block title %}Payment didn't complete — {{ order.reference }}{% endblock %}
+
+{% block content %}
+<section class="failure-hero">
+  <div class="container failure-hero-inner">
+    <span class="failure-icon" aria-hidden="true"><i class="bi bi-exclamation-triangle-fill"></i></span>
+    <span class="eyebrow">Payment not completed</span>
+    <h1>That payment didn't go through.</h1>
+    <p>Your order is saved and nothing has been lost. You can try the payment again, or contact the studio if you need a hand.</p>
+    {% if reason %}
+      <div class="failure-reason">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>{{ reason }}</span>
+      </div>
+    {% endif %}
+    <div class="failure-actions">
+      <a href="{% url 'storefront:payment' order.reference %}" class="btn btn-accent btn-lg">
+        Try payment again <i class="bi bi-arrow-right"></i>
+      </a>
+      <a href="{% url 'storefront:contact' %}?subject=Payment%20help%20for%20{{ order.reference|urlencode }}" class="btn btn-outline btn-lg">Contact the studio</a>
+    </div>
+    <p class="failure-reference">Order reference <strong>{{ order.reference }}</strong></p>
+  </div>
+</section>
+
+<section class="section order-section">
+  <div class="container order-layout">
+    <div class="order-main">
+      <div class="order-card">
+        <div class="order-card-head">
+          <div>
+            <span class="eyebrow">Saved order</span>
+            <h2>{{ order.item_count }} item{{ order.item_count|pluralize }}</h2>
+          </div>
+          <span class="status-pill status-{{ order.status|lower }}">{{ order.status_label }}</span>
+        </div>
+
+        <div class="order-items">
+          {% for item in order.items.all %}
+            <div class="order-item">
+              <span class="order-item-media">
+                {% if item.product.storefront_image %}
+                  <img src="{{ item.product.storefront_image.url }}" alt="{{ item.name }}">
+                {% else %}
+                  <span class="product-placeholder product-placeholder-small">
+                    <span class="placeholder-grid" aria-hidden="true"></span>
+                    <span class="placeholder-initials">{{ item.name|slice:":2"|upper }}</span>
+                  </span>
+                {% endif %}
+              </span>
+              <div class="order-item-info">
+                <strong>{{ item.name }}</strong>
+                <small>{{ item.unit_price|money:order.currency }} / {{ item.unit }} &middot; Qty {{ item.quantity }}</small>
+              </div>
+              <strong class="order-item-total">{{ item.line_total|money:order.currency }}</strong>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="order-totals">
+          <div class="summary-row"><span>Subtotal</span><strong>{{ order.subtotal|money:order.currency }}</strong></div>
+          <div class="summary-row"><span>Delivery</span><strong>{% if order.delivery_fee == 0 %}Free{% else %}{{ order.delivery_fee|money:order.currency }}{% endif %}</strong></div>
+          <div class="summary-total"><span>Total</span><strong>{{ order.total|money:order.currency }}</strong></div>
+        </div>
+      </div>
+
+      <div class="payment-status-note danger">
+        <i class="bi bi-shield-exclamation"></i>
+        <div>
+          <strong>If you were charged but see this page</strong>
+          <p>Don't pay twice. Contact us with your reference and we'll check the payment with Paystack right away.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="order-aside">
+      <div class="order-help-card">
+        <span class="order-help-icon"><i class="bi bi-chat-heart"></i></span>
+        <h3>Need a hand?</h3>
+        <p>Send us your order reference and we'll help you finish the payment or check its status.</p>
+        <a href="{% url 'storefront:contact' %}?subject=Payment%20help%20for%20{{ order.reference|urlencode }}" class="btn btn-ink btn-block">Contact the studio</a>
+        {% if store_profile.whatsapp_url %}
+          <a href="{{ store_profile.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-block"><i class="bi bi-whatsapp"></i> WhatsApp us</a>
+        {% endif %}
+      </div>
+
+      <div class="order-help-card order-receipt-card">
+        <h3>Order summary</h3>
+        <div class="receipt-row"><span>Reference</span><strong>{{ order.reference }}</strong></div>
+        <div class="receipt-row"><span>Placed</span><strong>{{ order.created_at|date:"j M Y" }}</strong></div>
+        <div class="receipt-row"><span>Total</span><strong>{{ order.total|money:order.currency }}</strong></div>
+        <button type="button" class="copy-btn" data-copy="{{ order.reference }}"><i class="bi bi-copy"></i> Copy reference</button>
+      </div>
+
+      <a href="{% url 'storefront:shop' %}" class="text-link order-continue"><i class="bi bi-arrow-left"></i> Continue shopping</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

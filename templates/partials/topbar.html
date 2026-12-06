@@ -1,0 +1,64 @@
+<header class="erp-topbar">
+  <button type="button" id="sidebarToggle" class="btn btn-light border" aria-label="Toggle navigation" aria-controls="erpSidebar" aria-expanded="false">
+    <i class="bi bi-list d-lg-none"></i>
+    <i class="bi bi-layout-text-sidebar-reverse d-none d-lg-inline"></i>
+  </button>
+
+  {% block breadcrumbs %}
+  <nav class="erp-topbar-breadcrumb" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item active">Dashboard</li>
+    </ol>
+  </nav>
+  {% endblock %}
+
+  <div class="ms-auto d-flex align-items-center gap-2 erp-topbar-actions">
+    <a href="{% url 'storefront:home' %}" target="_blank" rel="noopener" class="btn btn-light border btn-sm d-none d-md-inline-flex align-items-center gap-1">
+      <i class="bi bi-shop-window"></i> View store
+    </a>
+    {% if user_branches|length > 1 %}
+      <div class="dropdown">
+        <button class="btn btn-light border btn-sm dropdown-toggle erp-branch-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-geo-alt"></i>
+          <span class="erp-branch-label">{{ current_branch.name|default:"Select branch" }}</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          {% for b in user_branches %}
+            <li>
+              <form method="post" action="{% url 'organizations:select_branch' b.pk %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="dropdown-item {% if current_branch.pk == b.pk %}active{% endif %}">
+                  <i class="bi bi-check-circle{% if current_branch.pk != b.pk %}-{% endif %}"></i> {{ b.name }}
+                </button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% elif current_branch %}
+      <span class="badge bg-light text-dark border border-secondary-subtle fw-normal py-2 px-3">
+        <i class="bi bi-geo-alt"></i> <span class="erp-branch-label">{{ current_branch.name }}</span>
+      </span>
+    {% endif %}
+
+    <div class="dropdown">
+      <button class="btn btn-light border btn-sm dropdown-toggle d-flex align-items-center gap-2 erp-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-person-circle fs-5"></i>
+        <span class="erp-user-name d-none d-md-inline">{{ user.display_name }}</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><span class="dropdown-header">{{ user.display_name }}
+          {% if user.job_title %}<br><small>{{ user.job_title }}</small>{% endif %}
+        </span></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{% url 'password_change' %}"><i class="bi bi-key"></i> Change password</a></li>
+        <li>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Sign out</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </div>
+</header>

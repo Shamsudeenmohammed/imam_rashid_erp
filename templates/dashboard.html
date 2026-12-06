@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% load erp %}
+
+{% block title %}Dashboard &middot; {{ erp_organization.name|default:"YADA TECH X SMT" }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item active">Dashboard</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-title d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <div>
+    <h1>Dashboard</h1>
+    <span class="text-muted">{% now "l, j F Y" %} &middot; {{ current_branch.name|default:"All authorized branches" }}</span>
+  </div>
+  {% if user.is_active and user.is_staff %}
+  <a class="btn btn-primary btn-sm" href="{% url 'admin:index' %}">
+    <i class="bi bi-gear-wide-connected me-1"></i> Django backend
+  </a>
+  {% endif %}
+</div>
+
+{% if not org %}
+  <div class="alert alert-warning" role="alert">
+    <i class="bi bi-exclamation-triangle"></i>
+    No organization configured yet. Run <code>python manage.py init_erp</code> to seed
+    <strong>YADA TECH X SMT</strong>.
+  </div>
+{% endif %}
+
+{# ---- Top stat cards ---- #}
+<div class="row g-3 mb-4">
+  {% if partner_count is not None %}
+  <div class="col-6 col-md-4 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon ic-blue"><i class="bi bi-people"></i></div>
+      <div>
+        <div class="stat-value">{{ partner_count }}</div>
+        <div class="stat-label">Partners</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if product_count is not None %}
+  <div class="col-6 col-md-4 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon ic-teal"><i class="bi bi-box-seam"></i></div>
+      <div>
+        <div class="stat-value">{{ product_count }}</div>
+        <div class="stat-label">Products</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if active_jobs is not None %}
+  <div class="col-6 col-md-4 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon ic-amber"><i class="bi bi-gear-wide-connected"></i></div>
+      <div>
+        <div class="stat-value">{{ active_jobs }}</div>
+        <div class="stat-label">Active print jobs</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if machine_count is not None %}
+  <div class="col-6 col-md-4 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon {% if machines_down %}ic-rose{% else %}ic-green{% endif %}"><i class="bi bi-cpu"></i></div>
+      <div>
+        <div class="stat-value">{{ machine_count }}</div>
+        <div class="stat-label">Machines {% if machines_down %}<span class="text-danger">({{ machines_down }} down)</span>{% endif %}</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if quotation_count is not None %}
+  <div class="col-6 col-md-4 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon ic-indigo"><i class="bi bi-file-earmark-text"></i></div>
+      <div>
+        <div class="stat-value">{{ quotation_count }}</div>
+        <div class="stat-label">Open quotations</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if open_orders is not None %}
+  <div class="col-6 col-md-4 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon ic-violet"><i class="bi bi-receipt"></i></div>
+      <div>
+        <div class="stat-value">{{ open_orders }}</div>
+        <div class="stat-label">Open sales orders</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if open_pos is not None %}
+  <div class="col-6 col-md-4 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon ic-slate"><i class="bi bi-bag-check"></i></div>
+      <div>
+        <div class="stat-value">{{ open_pos }}</div>
+        <div class="stat-label">Open purchase orders</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if overdue_invoices is not None %}
+  <div class="col-6 col-md-4 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon {% if overdue_invoices %}ic-rose{% else %}ic-green{% endif %}"><i class="bi bi-exclamation-triangle"></i></div>
+      <div>
+        <div class="stat-value">{{ overdue_invoices }}</div>
+        <div class="stat-label">Overdue invoices</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  {# ---- Recent invoices ---- #}
+  {% if perms.sales.view_invoice and recent_invoices %}
+  <div class="col-lg-6">
+    <div class="erp-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-cash-stack me-1"></i> Recent invoices</strong>
+        <a class="btn btn-sm btn-link" href="{% url 'sales:invoice_list' %}">View all</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover erp-table mb-0">
+            <thead><tr><th>Number</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for inv in recent_invoices %}
+              <tr>
+                <td><a href="{% url 'sales:invoice_detail' inv.pk %}">{{ inv.number }}</a></td>
+                <td>{{ inv.partner.name }}</td>
+                <td>{{ inv.total|money }}</td>
+                <td><span class="badge {{ inv.status_label|badge }}">{{ inv.status_label }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ---- Recent print jobs ---- #}
+  {% if perms.production.view_printjob and recent_jobs %}
+  <div class="col-lg-6">
+    <div class="erp-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-file-earmark-richtext me-1"></i> Recent print jobs</strong>
+        <a class="btn btn-sm btn-link" href="{% url 'production:job_list' %}">View all</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover erp-table mb-0">
+            <thead><tr><th>Number</th><th>Customer</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for job in recent_jobs %}
+              <tr>
+                <td><a href="{% url 'production:job_detail' job.pk %}">{{ job.number }}</a></td>
+                <td>{{ job.customer.name|default:"—" }}</td>
+                <td><span class="badge {{ job.status_label|badge }}">{{ job.status_label }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ---- Branches ---- #}
+  {% if perms.organizations.view_branch %}
+  <div class="col-lg-6">
+    <div class="erp-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-diagram-3 me-1"></i> Branches</strong>
+        <a class="btn btn-sm btn-link" href="{% url 'organizations:branch_list' %}">View all</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover erp-table mb-0">
+            <thead><tr><th>Branch</th><th>Code</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for b in user_branches %}
+              <tr>
+                <td><a href="{% url 'organizations:branch_detail' b.pk %}">{{ b.name }}</a></td>
+                <td><span class="badge bg-light text-dark border">{{ b.code }}</span></td>
+                <td>{% if b.is_active %}<span class="badge badge-soft-success">Active</span>{% else %}<span class="badge badge-soft-secondary">Inactive</span>{% endif %}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3"><div class="empty-state py-2"><p class="mb-0">No branches accessible.</p></div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ---- Users ---- #}
+  {% if can_manage_users %}
+  <div class="col-lg-6">
+    <div class="erp-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-people me-1"></i> Users</strong>
+        <a class="btn btn-sm btn-link" href="{% url 'accounts:user_list' %}">View all</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover erp-table mb-0">
+            <thead><tr><th>User</th><th>Contact</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for u in users_overview %}
+              <tr>
+                <td><a href="{% url 'accounts:user_detail' u.pk %}">{{ u.display_name }}</a></td>
+                <td>{{ u.email|default:"—" }}</td>
+                <td>{% if u.is_active %}<span class="badge badge-soft-success">Active</span>{% else %}<span class="badge badge-soft-secondary">Inactive</span>{% endif %}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3"><div class="empty-state py-2"><p class="mb-0">No users yet.</p></div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ---- Audit trail ---- #}
+  {% if can_view_audit %}
+  <div class="col-12">
+    <div class="erp-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-journal-text me-1"></i> Recent audit activity</strong>
+        <a class="btn btn-sm btn-link" href="{% url 'audit_log_list' %}">View trail</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover erp-table mb-0">
+            <thead><tr><th>When</th><th>Action</th><th>Record</th><th>User</th><th>Branch</th></tr></thead>
+            <tbody>
+              {% for entry in audit_recent %}
+              <tr>
+                <td class="text-nowrap">{{ entry.created_at|date:"d M Y H:i" }}</td>
+                <td><span class="badge badge-soft-secondary">{{ entry.action }}</span></td>
+                <td>{{ entry.object_repr }}</td>
+                <td>{{ entry.user.username|default:"system" }}</td>
+                <td>{{ entry.branch.name|default:"—" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5"><div class="empty-state py-2"><p class="mb-0">No audit entries yet.</p></div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ---- Welcome / empty state ---- #}
+  {% if not has_branch_access and not user.is_superuser %}
+  <div class="col-12">
+    <div class="erp-card p-4 text-center">
+      <div class="empty-state">
+        <i class="bi bi-person-exclamation"></i>
+        <h5 class="text-body">You have no branch access yet</h5>
+        <p class="mb-0 mx-auto erp-note">Your account is active, but no branches have been assigned to you. Contact your administrator to grant branch access and roles before you can work in the system.</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

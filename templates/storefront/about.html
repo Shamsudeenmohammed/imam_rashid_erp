@@ -1,0 +1,183 @@
+{% extends "storefront/base.html" %}
+{% load storefront_extras %}
+
+{% block title %}About {{ store_profile.display_brand }} — {{ store_profile.tagline }}{% endblock %}
+{% block meta_description %}{{ store_profile.about_lead|striptags|truncatechars:160 }}{% endblock %}
+
+{% block content %}
+<section class="page-hero about-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'storefront:home' %}">Home</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>About</span>
+    </nav>
+
+    <div class="page-hero-grid about-hero-grid">
+      <div>
+        <span class="eyebrow">Our story</span>
+        <h1>{{ store_profile.about_title }}</h1>
+        <p class="page-hero-lead">{{ store_profile.about_lead }}</p>
+        <div class="hero-actions">
+          <a href="{% url 'storefront:shop' %}" class="btn btn-accent btn-lg">
+            Shop the studio <i class="bi bi-arrow-right"></i>
+          </a>
+          <a href="{% url 'storefront:contact' %}" class="btn btn-outline btn-lg">Say hello</a>
+        </div>
+      </div>
+
+      <aside class="about-hero-card" aria-label="Studio at a glance">
+        <span class="about-hero-pattern" aria-hidden="true"></span>
+        <span class="about-hero-mark"><i class="bi bi-printer-fill"></i></span>
+        <p class="about-hero-quote">“{{ store_profile.tagline }} — made with care in Accra.”</p>
+        <div class="about-hero-stats">
+          <div><strong>{{ store_profile.years_experience }}+</strong><span>Years</span></div>
+          <div><strong>{{ store_profile.projects_delivered }}+</strong><span>Projects</span></div>
+          <div><strong>{{ store_profile.happy_clients }}+</strong><span>Clients</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split-section">
+    <div class="split-art reveal">
+      {% if store_profile.about_image %}
+        <img src="{{ store_profile.about_image.url }}" alt="Inside {{ store_profile.display_brand }}" class="split-image">
+      {% else %}
+        <div class="studio-card studio-card-large">
+          <span class="studio-card-pattern" aria-hidden="true"></span>
+          <span class="studio-mark"><i class="bi bi-printer-fill"></i></span>
+          <blockquote>“Good print doesn't just look nice. It makes people pick it up, keep it and remember who made it.”</blockquote>
+          <span class="studio-sign">— The {{ store_profile.display_brand }} team</span>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="split-copy">
+      <span class="eyebrow">Inside the studio</span>
+      <h2>People who care about the details.</h2>
+      <div class="about-body">{{ store_profile.about_body|linebreaks }}</div>
+      <div class="about-signature">
+        <span class="about-signature-mark" aria-hidden="true"><i class="bi bi-vector-pen"></i></span>
+        <span><strong>{{ store_profile.display_brand }}</strong><small>{{ store_profile.display_address|default:"Accra, Ghana" }}</small></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-heading centered">
+      <div>
+        <span class="eyebrow">What drives us</span>
+        <h2>Mission, vision and the way we work</h2>
+      </div>
+    </div>
+
+    <div class="mission-grid">
+      <article class="mission-card reveal">
+        <span class="mission-icon"><i class="bi bi-compass"></i></span>
+        <span class="eyebrow">Our mission</span>
+        <h3>Make great print accessible.</h3>
+        <p>{{ store_profile.mission }}</p>
+      </article>
+      <article class="mission-card mission-card-accent reveal">
+        <span class="mission-icon"><i class="bi bi-eye"></i></span>
+        <span class="eyebrow">Our vision</span>
+        <h3>Be the print partner brands trust first.</h3>
+        <p>{{ store_profile.vision }}</p>
+      </article>
+    </div>
+
+    <div class="feature-grid feature-grid-three">
+      <div class="feature-card reveal">
+        <span class="feature-icon"><i class="bi bi-hand-thumbs-up"></i></span>
+        <h3>Honest pricing</h3>
+        <p>Clear quotes, no surprises. We explain the options so you can choose with confidence.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon"><i class="bi bi-rulers"></i></span>
+        <h3>Thoughtful design</h3>
+        <p>We sweat the margins, colour and finishing so the final piece feels considered.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon"><i class="bi bi-truck"></i></span>
+        <h3>Reliable delivery</h3>
+        <p>Pick up from the studio or let us deliver. We keep you posted from proof to doorstep.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">How it works</span>
+        <h2>From first idea to finished piece</h2>
+      </div>
+      <a href="{% url 'storefront:contact' %}?subject=Custom%20print%20project" class="text-link">Start a project <i class="bi bi-arrow-up-right"></i></a>
+    </div>
+
+    <div class="process-grid">
+      <article class="process-step reveal">
+        <span class="process-number">01</span>
+        <h3>Tell us what you need</h3>
+        <p>Share your idea, quantity, size and deadline. A photo or sketch is more than enough to start.</p>
+      </article>
+      <article class="process-step reveal">
+        <span class="process-number">02</span>
+        <h3>We quote &amp; proof</h3>
+        <p>You get a clear price and a digital proof. Nothing goes to press until you're happy.</p>
+      </article>
+      <article class="process-step reveal">
+        <span class="process-number">03</span>
+        <h3>We print &amp; finish</h3>
+        <p>Colour, stock and finishing are checked by hand. We treat every job like it has our name on it.</p>
+      </article>
+      <article class="process-step reveal">
+        <span class="process-number">04</span>
+        <h3>Pick up or deliver</h3>
+        <p>Collect from the studio or choose delivery. We'll let you know the moment it's ready.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="stats-band">
+  <div class="container stats-grid">
+    <div class="stat">
+      <strong>{{ store_profile.years_experience }}+</strong>
+      <span>Years in print</span>
+    </div>
+    <div class="stat">
+      <strong>{{ store_profile.projects_delivered }}+</strong>
+      <span>Projects delivered</span>
+    </div>
+    <div class="stat">
+      <strong>{{ store_profile.happy_clients }}+</strong>
+      <span>Happy clients</span>
+    </div>
+    <div class="stat">
+      <strong>100%</strong>
+      <span>Care, every time</span>
+    </div>
+  </div>
+</section>
+
+<section class="section final-cta-section">
+  <div class="container">
+    <div class="final-cta reveal">
+      <span class="eyebrow">Let's make something great</span>
+      <h2>Come for the print. Stay for the people.</h2>
+      <p>Browse ready-to-order products or tell us about a custom project. We'd love to hear what you're working on.</p>
+      <div class="final-cta-actions">
+        <a href="{% url 'storefront:shop' %}" class="btn btn-accent btn-lg">Shop products <i class="bi bi-arrow-right"></i></a>
+        <a href="{% url 'storefront:contact' %}" class="btn btn-outline btn-lg">Talk to us</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

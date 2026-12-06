@@ -1,0 +1,205 @@
+{% extends "storefront/base.html" %}
+{% load storefront_extras %}
+
+{% block title %}Order {{ order.reference }} — {{ store_profile.display_brand }}{% endblock %}
+
+{% block content %}
+{% if celebrate and order.status == 'PAID' %}
+<section class="success-hero">
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="container success-hero-inner">
+    <span class="success-check" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+    <span class="eyebrow">Payment received</span>
+    <h1>Thank you, {{ order.customer_name }}.</h1>
+    <p>Your order is confirmed and heading to the studio. Keep your reference safe — it's how we'll track everything.</p>
+    <div class="success-reference">
+      <span>Order reference</span>
+      <strong>{{ order.reference }}</strong>
+      <button type="button" class="copy-btn" data-copy="{{ order.reference }}"><i class="bi bi-copy"></i> Copy</button>
+    </div>
+    <div class="success-actions">
+      <a href="{% url 'storefront:shop' %}" class="btn btn-ink">Continue shopping</a>
+      <button type="button" class="btn btn-outline" data-print><i class="bi bi-printer"></i> Print receipt</button>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="page-hero page-hero-small">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'storefront:home' %}">Home</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>Order {{ order.reference }}</span>
+    </nav>
+    <span class="eyebrow">Order details</span>
+    <h1>Order {{ order.reference }}</h1>
+    <p>Placed {{ order.created_at|date:"j M Y, g:i a" }}. Keep this page for your records.</p>
+  </div>
+</section>
+{% endif %}
+
+<section class="section order-section">
+  <div class="container order-layout">
+    <div class="order-main">
+      {% if order.status == 'PENDING' %}
+        <div class="payment-status-note warning">
+          <i class="bi bi-clock-history"></i>
+          <div>
+            <strong>Payment is still pending.</strong>
+            <p>Your order is saved but not yet paid. Complete payment to send it to the studio.</p>
+          </div>
+          <a href="{% url 'storefront:payment' order.reference %}" class="btn btn-accent">Pay now</a>
+        </div>
+      {% elif order.status == 'FAILED' %}
+        <div class="payment-status-note danger">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <div>
+            <strong>Payment didn't complete.</strong>
+            <p>Your order is still saved. You can try the payment again.</p>
+          </div>
+          <a href="{% url 'storefront:payment' order.reference %}" class="btn btn-accent">Try again</a>
+        </div>
+      {% elif order.status == 'PAID' %}
+        <div class="payment-status-note success">
+          <i class="bi bi-check-circle-fill"></i>
+          <div>
+            <strong>Payment confirmed.</strong>
+            <p>We've received your payment and your order is with the studio.</p>
+          </div>
+          <button type="button" class="btn btn-outline" data-print><i class="bi bi-printer"></i> Print receipt</button>
+        </div>
+      {% endif %}
+
+      <div class="order-card">
+        <div class="order-card-head">
+          <div>
+            <span class="eyebrow">Your items</span>
+            <h2>{{ order.item_count }} item{{ order.item_count|pluralize }}</h2>
+          </div>
+          <span class="status-pill status-{{ order.status|lower }}">{{ order.status_label }}</span>
+        </div>
+
+        <div class="order-items">
+          {% for item in items %}
+            <div class="order-item">
+              <span class="order-item-media">
+                {% if item.product.storefront_image %}
+                  <img src="{{ item.product.storefront_image.url }}" alt="{{ item.name }}">
+                {% else %}
+                  <span class="product-placeholder product-placeholder-small">
+                    <span class="placeholder-grid" aria-hidden="true"></span>
+                    <span class="placeholder-initials">{{ item.name|slice:":2"|upper }}</span>
+                  </span>
+                {% endif %}
+              </span>
+              <div class="order-item-info">
+                <strong>{{ item.name }}</strong>
+                <small>{{ item.unit_price|money:order.currency }} / {{ item.unit }} &middot; Qty {{ item.quantity }}</small>
+              </div>
+              <strong class="order-item-total">{{ item.line_total|money:order.currency }}</strong>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="order-totals">
+          <div class="summary-row"><span>Subtotal</span><strong>{{ order.subtotal|money:order.currency }}</strong></div>
+          <div class="summary-row"><span>Delivery</span><strong>{% if order.delivery_fee == 0 %}Free{% else %}{{ order.delivery_fee|money:order.currency }}{% endif %}</strong></div>
+          <div class="summary-total"><span>Total</span><strong>{{ order.total|money:order.currency }}</strong></div>
+        </div>
+      </div>
+
+      <div class="order-card">
+        <div class="order-card-head">
+          <div>
+            <span class="eyebrow">What happens next</span>
+            <h2>Order progress</h2>
+          </div>
+          <span class="status-pill status-fulfilment">{{ order.fulfilment_label }}</span>
+        </div>
+        <ol class="order-timeline">
+          <li class="done">
+            <span class="timeline-dot"><i class="bi bi-check-lg"></i></span>
+            <div><strong>Order placed</strong><small>{{ order.created_at|date:"j M Y, g:i a" }}</small></div>
+          </li>
+          <li class="{% if order.status == 'PAID' %}done{% else %}current{% endif %}">
+            <span class="timeline-dot">{% if order.status == 'PAID' %}<i class="bi bi-check-lg"></i>{% else %}2{% endif %}</span>
+            <div><strong>Payment confirmed</strong><small>{% if order.paid_at %}{{ order.paid_at|date:"j M Y, g:i a" }}{% else %}Waiting for payment{% endif %}</small></div>
+          </li>
+          <li class="{% if order.fulfilment_status == 'PROCESSING' %}current{% elif order.fulfilment_status == 'READY' or order.fulfilment_status == 'COMPLETED' %}done{% elif order.is_paid %}current{% endif %}">
+            <span class="timeline-dot">{% if order.fulfilment_status == 'READY' or order.fulfilment_status == 'COMPLETED' %}<i class="bi bi-check-lg"></i>{% else %}3{% endif %}</span>
+            <div><strong>In production</strong><small>We prepare, print and check your order.</small></div>
+          </li>
+          <li class="{% if order.fulfilment_status == 'COMPLETED' %}done{% elif order.fulfilment_status == 'READY' %}current{% endif %}">
+            <span class="timeline-dot">{% if order.fulfilment_status == 'COMPLETED' %}<i class="bi bi-check-lg"></i>{% else %}4{% endif %}</span>
+            <div><strong>{% if order.delivery_method == 'PICKUP' %}Ready for pickup{% else %}Out for delivery{% endif %}</strong><small>{% if order.delivery_method == 'PICKUP' %}We'll let you know when it's ready.{% else %}We'll be in touch with delivery details.{% endif %}</small></div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="order-card">
+        <div class="order-card-head">
+          <div>
+            <span class="eyebrow">Details</span>
+            <h2>Delivery &amp; contact</h2>
+          </div>
+        </div>
+        <div class="order-details-grid">
+          <div>
+            <span class="detail-label">Customer</span>
+            <strong>{{ order.customer_name }}</strong>
+            <p>{{ order.email }}<br>{{ order.phone }}</p>
+          </div>
+          <div>
+            <span class="detail-label">{% if order.delivery_method == 'PICKUP' %}Pickup{% else %}Delivery address{% endif %}</span>
+            {% if order.delivery_method == 'PICKUP' %}
+              <strong>{{ store_profile.display_brand }}</strong>
+              <p>{{ store_profile.display_address|linebreaksbr }}</p>
+              {% if store_profile.business_hours %}<p class="muted">{{ store_profile.business_hours|linebreaksbr }}</p>{% endif %}
+            {% else %}
+              <strong>{{ order.delivery_address }}</strong>
+              <p>{{ order.delivery_label }}</p>
+            {% endif %}
+          </div>
+          <div>
+            <span class="detail-label">Payment</span>
+            <strong>{{ order.status_label }}</strong>
+            <p>
+              {% if order.paystack_reference %}Ref: {{ order.paystack_reference }}<br>{% endif %}
+              {% if order.payment_channel %}{{ order.payment_channel|title }}{% else %}Paystack{% endif %}
+              {% if order.invoice %}<br>Invoice: {{ order.invoice.number }}{% endif %}
+            </p>
+          </div>
+        </div>
+        {% if order.notes %}
+          <div class="order-note">
+            <span class="detail-label">Order notes</span>
+            <p>{{ order.notes|linebreaksbr }}</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <aside class="order-aside">
+      <div class="order-help-card">
+        <span class="order-help-icon"><i class="bi bi-chat-heart"></i></span>
+        <h3>Need a hand?</h3>
+        <p>Questions about this order? Send us your reference and we'll take it from there.</p>
+        <a href="{% url 'storefront:contact' %}?subject=Help%20with%20order%20{{ order.reference|urlencode }}" class="btn btn-ink btn-block">Contact the studio</a>
+        {% if store_profile.whatsapp_url %}
+          <a href="{{ store_profile.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-block"><i class="bi bi-whatsapp"></i> WhatsApp us</a>
+        {% endif %}
+      </div>
+
+      <div class="order-help-card order-receipt-card">
+        <h3>Receipt</h3>
+        <div class="receipt-row"><span>Reference</span><strong>{{ order.reference }}</strong></div>
+        <div class="receipt-row"><span>Placed</span><strong>{{ order.created_at|date:"j M Y" }}</strong></div>
+        <div class="receipt-row"><span>Total</span><strong>{{ order.total|money:order.currency }}</strong></div>
+        <button type="button" class="btn btn-outline btn-block" data-print><i class="bi bi-printer"></i> Print receipt</button>
+      </div>
+
+      <a href="{% url 'storefront:shop' %}" class="text-link order-continue"><i class="bi bi-arrow-left"></i> Continue shopping</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

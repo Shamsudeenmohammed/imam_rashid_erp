@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Users &middot; {{ erp_organization.name|default:"YADA TECH X SMT" }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item active">Users</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-title d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <div>
+    <h1>Users</h1>
+    <span class="text-muted">Accounts and branch access for staff members</span>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{% url 'accounts:user_create' %}"><i class="bi bi-person-plus"></i> Add user</a>
+</div>
+
+<div class="erp-card">
+  <div class="card-header">
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+      <div class="input-group input-group-sm erp-filter-search">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control" placeholder="Search by name, username or email" value="{{ q }}">
+      </div>
+      <button class="btn btn-sm btn-outline-primary">Search</button>
+      {% if q %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:user_list' %}">Clear</a>{% endif %}
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive"><table class="table table-hover erp-table mb-0">
+      <thead><tr><th>User</th><th>Username</th><th>Contact</th><th>Organization</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>
+              <a class="fw-semibold text-decoration-none" href="{% url 'accounts:user_detail' u.pk %}">{{ u.display_name }}</a>
+              {% if u.is_account_owner %}<span class="badge badge-soft-warning ms-1">Owner</span>{% endif %}
+              {% if u.is_superuser %}<span class="badge badge-soft-primary ms-1">Superuser</span>{% endif %}
+            </td>
+            <td><span class="muted-number">{{ u.username }}</span></td>
+            <td>{{ u.email|default:"—" }}{% if u.phone %}<br><small class="text-muted">{{ u.phone }}</small>{% endif %}</td>
+            <td>{{ u.organization.name|default:"—" }}</td>
+            <td>
+              {% if u.is_active %}<span class="badge badge-soft-success">Active</span>
+              {% else %}<span class="badge badge-soft-secondary">Inactive</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:user_detail' u.pk %}" title="View"><i class="bi bi-eye"></i></a>
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:user_update' u.pk %}" title="Edit"><i class="bi bi-pencil"></i></a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">{% include "partials/empty_row.html" with text="No users found." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{% if object.pk %}Edit branch{% else %}Add branch{% endif %} &middot; Branches{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'organizations:branch_list' %}">Branches</a></li>
+    <li class="breadcrumb-item active">{% if object.pk %}Edit {{ object.name }}{% else %}Add branch{% endif %}</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-title mb-4">
+  <h1>{% if object.pk %}Edit branch{% else %}Add branch{% endif %}</h1>
+  <span class="text-muted">{% if object.pk %}Update branch information.{% else %}Register a new printing press / location.{% endif %}</span>
+</div>
+
+<form method="post" class="erp-card p-4" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="row">
+    <div class="col-lg-6">
+      {% include "partials/form_fields.html" %}
+    </div>
+  </div>
+  <div class="erp-form-actions mt-3">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Save branch</button>
+    <a class="btn btn-light border" href="{% if object.pk %}{% url 'organizations:branch_detail' object.pk %}{% else %}{% url 'organizations:branch_list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

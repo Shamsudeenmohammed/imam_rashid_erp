@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{% if object.pk %}Edit access{% else %}Assign user to branch{% endif %}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'organizations:branch_list' %}">Branches</a></li>
+    {% if object.pk %}
+      <li class="breadcrumb-item"><a href="{% url 'organizations:branch_detail' object.branch_id %}">{{ object.branch.name }}</a></li>
+    {% endif %}
+    <li class="breadcrumb-item active">{% if object.pk %}Edit access{% else %}Assign user{% endif %}</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-title mb-4">
+  <h1>{% if object.pk %}Edit branch access{% else %}Assign user to branch{% endif %}</h1>
+  <span class="text-muted">Roles control what the user can see and do in this branch.</span>
+</div>
+
+<form method="post" class="erp-card p-4" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="row">
+    <div class="col-lg-6">
+      {% include "partials/form_fields.html" %}
+    </div>
+  </div>
+  <div class="erp-form-actions mt-3">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Save access</button>
+    <a class="btn btn-light border" href="{% if object.pk %}{% url 'organizations:branch_detail' object.branch_id %}{% else %}{% url 'organizations:branch_list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

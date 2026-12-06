@@ -1,0 +1,22 @@
+{% for field in form %}
+  {% if field.is_hidden %}{{ field }}{% else %}
+  <div class="mb-3">
+    {% if field.field.widget|stringformat:"s" == "CheckboxInput" or field.field.widget|stringformat:"s" == "CheckboxSelectMultiple" or field.field.widget|stringformat:"s" == "RadioSelect" %}
+      <label class="form-check-label mb-1 fw-semibold small text-secondary d-block">{{ field.label }}</label>
+    {% else %}
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% endif %}
+    {% if field.errors %}
+      <div>{{ field.errors }}</div>
+    {% endif %}
+    {% if field.field.widget|stringformat:"s" == "CheckboxSelectMultiple" and not field.name == "permissions" %}
+      <div class="autosize-list">
+        {% for checkbox in field %}{{ checkbox }}{% endfor %}
+      </div>
+    {% else %}
+      {{ field }}
+    {% endif %}
+    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+  </div>
+  {% endif %}
+{% endfor %}

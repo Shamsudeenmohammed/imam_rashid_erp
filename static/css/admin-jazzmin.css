@@ -1,0 +1,133 @@
+/* ---------------------------------------------------------------------------
+   Custom additions on top of django-jazzmin (AdminLTE 3 + Bootstrap 5).
+   Keeps the professional backend polished and never clips dropdown text.
+--------------------------------------------------------------------------- */
+
+/* ---- Brand touches ---- */
+.main-header .brand-link .brand-image {
+    max-height: 33px;
+    width: auto;
+    margin-left: 0.5rem;
+}
+
+.brand-link .brand-text {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* ---- Never cut off text inside dropdowns ---- */
+select.form-select,
+select.form-control,
+select,
+.form-select {
+    min-height: 38px;
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+    line-height: 1.45;
+    max-width: 100%;
+    box-sizing: border-box;
+    text-overflow: ellipsis;
+}
+
+/* Keep related-object wrappers from squeezing a dropdown. */
+.related-widget-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.related-widget-wrapper select {
+    flex: 1 1 200px;
+    min-width: 180px;
+    max-width: 100%;
+}
+
+.related-widget-wrapper .related-widget-wrapper-link {
+    flex-shrink: 0;
+}
+
+/* ---- Content cards ---- */
+.card {
+    border-radius: 0.5rem;
+    border: 1px solid #e2e8f0;
+}
+
+.card .card-header {
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+}
+
+/* ---- Tables ---- */
+.table thead th {
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: #475569;
+    background: #f8fafc;
+    border-bottom-width: 2px;
+}
+
+/* ---- Sidebar section separators ---- */
+.nav-sidebar .nav-header {
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+}
+
+/* ---- Buttons ---- */
+.btn {
+    border-radius: 0.4rem;
+    font-weight: 600;
+}
+
+
+/* ---- Collapsible category menus (treeview) ---- */
+.nav-sidebar .nav-item.has-treeview > .nav-link {
+    cursor: pointer;
+}
+
+.nav-sidebar .nav-item.has-treeview > .nav-link .nav-arrow {
+    transition: transform 0.25s ease;
+    margin-left: auto;
+    opacity: 0.65;
+}
+
+.nav-sidebar .nav-item.has-treeview.menu-open > .nav-link .nav-arrow {
+    transform: rotate(90deg);
+    opacity: 1;
+}
+
+.nav-sidebar .nav-item.has-treeview.menu-open > .nav-link {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-sidebar .nav-treeview {
+    margin-left: 0.6rem;
+    padding-left: 0.5rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.nav-sidebar .nav-treeview .nav-item .nav-link {
+    padding-left: 1.1rem;
+    font-size: 0.9rem;
+}
+
+.nav-sidebar .nav-treeview .nav-item .nav-link .nav-icon {
+    opacity: 0.7;
+}
+
+.nav-sidebar .nav-treeview .nav-item .nav-link.active {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.nav-sidebar .nav-header {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.72rem;
+    padding: 0.5rem 1rem;
+    color: #cbd5e1;
+}
+

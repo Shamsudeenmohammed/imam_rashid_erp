@@ -1,0 +1,290 @@
+{% extends "storefront/base.html" %}
+{% load static storefront_extras %}
+
+{% block title %}{{ store_profile.display_brand }} — {{ store_profile.tagline }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+  <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow pill"><span class="pulse-dot" aria-hidden="true"></span>{{ store_profile.hero_eyebrow }}</span>
+      <h1 class="hero-title">{{ store_profile.hero_title }}</h1>
+      <p class="hero-subtitle">{{ store_profile.hero_subtitle }}</p>
+      <div class="hero-actions">
+        <a href="{% url 'storefront:shop' %}" class="btn btn-accent btn-lg">
+          Shop products <i class="bi bi-arrow-right"></i>
+        </a>
+        <a href="{% url 'storefront:contact' %}?subject=Custom%20print%20project" class="btn btn-outline btn-lg">
+          Start a project
+        </a>
+      </div>
+      <div class="hero-trust">
+        <div class="avatar-stack" aria-hidden="true">
+          <span class="avatar avatar-1">A</span>
+          <span class="avatar avatar-2">K</span>
+          <span class="avatar avatar-3">M</span>
+          <span class="avatar avatar-4"><i class="bi bi-star-fill"></i></span>
+        </div>
+        <div class="hero-trust-text">
+          <span class="stars" aria-label="Five star service">
+            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+          </span>
+          <span>Trusted by {{ store_profile.happy_clients }}+ businesses for print that gets noticed.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      {% if store_profile.hero_image %}
+        <div class="hero-image-frame">
+          <img src="{{ store_profile.hero_image.url }}" alt="{{ store_profile.display_brand }} studio work">
+          <span class="float-pill float-pill-1"><i class="bi bi-palette"></i> Full colour</span>
+          <span class="float-pill float-pill-2"><i class="bi bi-lightning-charge"></i> Fast turnaround</span>
+        </div>
+      {% else %}
+        <div class="print-stack" aria-hidden="true">
+          <span class="art-ring"></span>
+          <div class="print-card print-poster">
+            <span class="poster-kicker">YADA STUDIO</span>
+            <strong>MAKE<br>IT<br>MATTER</strong>
+            <span class="poster-circle"></span>
+            <span class="poster-line"></span>
+          </div>
+          <div class="print-card print-business">
+            <span class="biz-mark">Y</span>
+            <span class="biz-copy"><strong>Your Brand</strong><small>hello@yourbrand.com</small></span>
+          </div>
+          <div class="print-card print-flyer">
+            <span class="flyer-kicker">OPEN DAY</span>
+            <strong>SAT 12<br>OCT</strong>
+            <span class="flyer-small">10AM — 4PM</span>
+          </div>
+          <span class="float-pill float-pill-1"><i class="bi bi-palette"></i> Full colour</span>
+          <span class="float-pill float-pill-2"><i class="bi bi-layers"></i> 350gsm stock</span>
+          <span class="float-pill float-pill-3"><i class="bi bi-lightning-charge"></i> Fast turnaround</span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="marquee-strip" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="marquee-group">
+      <span><i class="bi bi-circle-fill"></i> Business cards</span>
+      <span><i class="bi bi-circle-fill"></i> Flyers &amp; brochures</span>
+      <span><i class="bi bi-circle-fill"></i> Large format</span>
+      <span><i class="bi bi-circle-fill"></i> Brand identity</span>
+      <span><i class="bi bi-circle-fill"></i> Packaging</span>
+      <span><i class="bi bi-circle-fill"></i> Binding &amp; finishing</span>
+      <span><i class="bi bi-code-slash"></i> Custom software</span>
+      <span><i class="bi bi-laptop"></i> Laptops &amp; tech hardware</span>
+    </span>
+    <span class="marquee-group">
+      <span><i class="bi bi-circle-fill"></i> Business cards</span>
+      <span><i class="bi bi-circle-fill"></i> Flyers &amp; brochures</span>
+      <span><i class="bi bi-circle-fill"></i> Large format</span>
+      <span><i class="bi bi-circle-fill"></i> Brand identity</span>
+      <span><i class="bi bi-circle-fill"></i> Packaging</span>
+      <span><i class="bi bi-circle-fill"></i> Binding &amp; finishing</span>
+      <span><i class="bi bi-code-slash"></i> Custom software</span>
+      <span><i class="bi bi-laptop"></i> Laptops &amp; tech hardware</span>
+    </span>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Browse the studio</span>
+        <h2>Shop by category</h2>
+      </div>
+      <a href="{% url 'storefront:shop' %}" class="text-link">All products <i class="bi bi-arrow-up-right"></i></a>
+    </div>
+
+    <div class="category-grid">
+      {% for category in categories %}
+        <a class="category-card reveal" href="{% url 'storefront:shop' %}?category={{ category.pk }}">
+          {% if category.image %}
+            <img class="category-image" src="{{ category.image.url }}" alt="{{ category.name }}" loading="lazy">
+          {% else %}
+            <span class="category-art">
+              <span class="category-grid-pattern" aria-hidden="true"></span>
+              <i class="bi {% if category.name == 'Papers' %}bi-file-earmark-text{% elif category.name == 'Ink' or category.name == 'Inks' %}bi-droplet-half{% elif category.name == 'Binding' %}bi-book{% elif category.name == 'Packaging' %}bi-box-seam{% else %}bi-printer{% endif %}"></i>
+            </span>
+          {% endif %}
+          <span class="category-info">
+            <strong>{{ category.name }}</strong>
+            <small>{{ category.store_product_count }} product{{ category.store_product_count|pluralize }}</small>
+          </span>
+          <i class="bi bi-arrow-up-right category-arrow" aria-hidden="true"></i>
+        </a>
+      {% empty %}
+        <div class="category-card category-card-empty">
+          <span class="category-art"><i class="bi bi-box"></i></span>
+          <span class="category-info"><strong>New products coming</strong><small>Check back soon</small></span>
+        </div>
+      {% endfor %}
+
+      <a class="category-card category-card-custom reveal" href="{% url 'storefront:contact' %}?subject=Custom%20print%20project">
+        <span class="category-art">
+          <span class="category-grid-pattern" aria-hidden="true"></span>
+          <i class="bi bi-magic"></i>
+        </span>
+        <span class="category-info">
+          <strong>Custom print</strong>
+          <small>Tell us what you need</small>
+        </span>
+        <i class="bi bi-arrow-up-right category-arrow" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Fresh off the press</span>
+        <h2>Featured products</h2>
+      </div>
+      <a href="{% url 'storefront:shop' %}" class="text-link">Shop all <i class="bi bi-arrow-up-right"></i></a>
+    </div>
+
+    <div class="product-grid">
+      {% for product in featured %}
+        {% include "storefront/partials/product_card.html" with product=product %}
+      {% empty %}
+        <div class="empty-state empty-state-wide">
+          <span class="empty-icon"><i class="bi bi-box-seam"></i></span>
+          <h3>Our shelves are being restocked</h3>
+          <p>New products are on the way. In the meantime, tell us what you need and we'll make it happen.</p>
+          <a href="{% url 'storefront:contact' %}" class="btn btn-accent">Request a quote</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="project-banner reveal">
+      <div class="project-copy">
+        <span class="eyebrow eyebrow-light">Need something custom?</span>
+        <h2>Your idea. Our presses. Something unforgettable.</h2>
+        <p>From a first sketch to a finished box, we help you make the thing your customers remember. Share the brief and we'll come back with options, timelines and a clear price.</p>
+        <a href="{% url 'storefront:contact' %}?subject=Custom%20print%20project" class="btn btn-accent">Start a project <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="project-steps">
+        <div class="project-step">
+          <span>01</span>
+          <div><strong>Share your idea</strong><small>Tell us the size, quantity and vibe.</small></div>
+        </div>
+        <div class="project-step">
+          <span>02</span>
+          <div><strong>We design &amp; proof</strong><small>You approve a digital proof before we print.</small></div>
+        </div>
+        <div class="project-step">
+          <span>03</span>
+          <div><strong>Print &amp; deliver</strong><small>Pick up from the studio or let us deliver.</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-heading centered">
+      <div>
+        <span class="eyebrow">The studio promise</span>
+        <h2>Why people keep coming back</h2>
+      </div>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card reveal">
+        <span class="feature-icon"><i class="bi bi-gem"></i></span>
+        <h3>Quality you can feel</h3>
+        <p>Careful stock selection, rich colour and clean finishing on every single job.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon"><i class="bi bi-lightning-charge"></i></span>
+        <h3>Fast, without the rush</h3>
+        <p>Clear timelines and regular updates. We hit deadlines without cutting corners.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon"><i class="bi bi-chat-heart"></i></span>
+        <h3>Real people, real help</h3>
+        <p>Talk directly to the team doing the work. No call centres, no runaround.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon"><i class="bi bi-truck"></i></span>
+        <h3>Delivered with care</h3>
+        <p>Nationwide delivery or a friendly pickup from our Accra studio.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split-section">
+    <div class="split-art reveal">
+      {% if store_profile.about_image %}
+        <img src="{{ store_profile.about_image.url }}" alt="Inside {{ store_profile.display_brand }}" class="split-image">
+      {% else %}
+        <div class="studio-card">
+          <span class="studio-card-pattern" aria-hidden="true"></span>
+          <span class="studio-mark"><i class="bi bi-printer-fill"></i></span>
+          <blockquote>“Good print doesn't just look nice. It makes people pick it up, keep it and remember who made it.”</blockquote>
+          <span class="studio-sign">— The {{ store_profile.display_brand }} team</span>
+        </div>
+      {% endif %}
+    </div>
+    <div class="split-copy">
+      <span class="eyebrow">Inside the studio</span>
+      <h2>{{ store_profile.about_title }}</h2>
+      <p class="lead">{{ store_profile.about_lead }}</p>
+      <p>{{ store_profile.about_body|truncatechars:330 }}</p>
+      <a href="{% url 'storefront:about' %}" class="text-link">Read our story <i class="bi bi-arrow-up-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<section class="stats-band">
+  <div class="container stats-grid">
+    <div class="stat">
+      <strong>{{ store_profile.years_experience }}+</strong>
+      <span>Years in print</span>
+    </div>
+    <div class="stat">
+      <strong>{{ store_profile.projects_delivered }}+</strong>
+      <span>Projects delivered</span>
+    </div>
+    <div class="stat">
+      <strong>{{ store_profile.happy_clients }}+</strong>
+      <span>Happy clients</span>
+    </div>
+    <div class="stat">
+      <strong>{{ total_products }}</strong>
+      <span>Products online</span>
+    </div>
+  </div>
+</section>
+
+<section class="section final-cta-section">
+  <div class="container">
+    <div class="final-cta reveal">
+      <span class="eyebrow">Let's make something great</span>
+      <h2>Ready to put your brand on paper — or your idea on a screen?</h2>
+      <p>Shop ready-to-order products and tech hardware, or tell us about a custom print or software project. We'll help you choose the right finish, stack and timeline.</p>
+      <div class="final-cta-actions">
+        <a href="{% url 'storefront:shop' %}" class="btn btn-accent btn-lg">Shop products <i class="bi bi-arrow-right"></i></a>
+        <a href="{% url 'storefront:contact' %}" class="btn btn-outline btn-lg">Talk to us</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

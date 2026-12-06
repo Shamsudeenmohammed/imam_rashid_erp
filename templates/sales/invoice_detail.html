@@ -1,0 +1,103 @@
+{% extends "erp/detail.html" %}
+{% load erp %}
+
+{% block detail_actions %}
+  {% if invoice.status != "PAID" and invoice.status != "CANCELLED" %}
+  <a href="{% url 'sales:invoice_payment' invoice.pk %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-cash"></i> Record Payment
+  </a>
+  {% endif %}
+{% endblock %}
+
+{% block detail_below %}
+<div class="mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-bold mb-0">Lines</h6>
+  </div>
+  <div class="erp-card">
+    <div class="table-responsive">
+      <table class="table erp-table mb-0">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Description</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th class="text-end">Line Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for line in lines %}
+          <tr>
+            <td>{{ line.product|default:"—" }}</td>
+            <td>{{ line.description }}</td>
+            <td>{{ line.quantity }}</td>
+            <td>{{ line.unit_price|money }}</td>
+            <td class="text-end">{{ line.line_total|money }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <p>No lines.</p>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-bold mb-0">Payments</h6>
+  </div>
+  {% if payments %}
+  <div class="erp-card">
+    <div class="table-responsive">
+      <table class="table erp-table mb-0">
+        <thead>
+          <tr>
+            <th>Number</th>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Method</th>
+            <th>Reference</th>
+            <th>Received By</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+          <tr>
+            <td>{{ p.number }}</td>
+            <td>{{ p.date }}</td>
+            <td>{{ p.amount|money }}</td>
+            <td>{{ p.method_label }}</td>
+            <td>{{ p.reference|default:"—" }}</td>
+            <td>{{ p.received_by|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2" class="text-end fw-bold">Total Paid</td>
+            <td class="fw-bold">{{ invoice.paid_amount|money }}</td>
+            <td colspan="3"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="erp-card">
+    <div class="empty-state">
+      <i class="bi bi-cash-stack"></i>
+      <p>No payments recorded yet.</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

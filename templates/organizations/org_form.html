@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Edit organization &middot; {{ org.name }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'organizations:org_detail' %}">Organization</a></li>
+    <li class="breadcrumb-item active">Edit</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-title mb-4">
+  <h1>Edit organization settings</h1>
+  <span class="text-muted">Changes are recorded in the audit trail.</span>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="erp-card p-4" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="row">
+    <div class="col-lg-6">
+      {% for field in form %}
+        {% if not field.is_hidden and field.name != 'logo' and field.name != 'is_active' %}{% include "partials/form_field_single.html" %}{% endif %}
+      {% endfor %}
+      <div class="mb-3">
+        <label class="form-label" for="id_logo">Logo</label>
+        {{ form.logo }}
+        {% if form.logo.errors %}<div>{{ form.logo.errors }}</div>{% endif %}
+        {% if form.logo.help_text %}<div class="form-text">{{ form.logo.help_text }}</div>{% endif %}
+      </div>
+      <div class="form-check form-switch mb-3">
+        {{ form.is_active }}
+        <label class="form-check-label" for="id_is_active">Organization is active</label>
+      </div>
+    </div>
+  </div>
+  <div class="erp-form-actions">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Save changes</button>
+    <a class="btn btn-light border" href="{% url 'organizations:org_detail' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

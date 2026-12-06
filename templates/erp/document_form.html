@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h1 class="page-title h3 mb-1">{{ page_title }}</h1>
+  {% if page_subtitle %}<p class="text-muted mb-0">{{ page_subtitle }}</p>{% endif %}
+</div>
+
+<div class="erp-card">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for error in form.non_field_errors %}
+            <p class="mb-0">{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {# Header fields #}
+      <div class="row g-3 mb-4">
+        {% for field in form %}
+          <div class="{% if field.name == 'notes' or field.name == 'description' or field.name == 'specifications' %}col-12{% elif field.name == 'address' %}col-md-6{% else %}col-md-4{% endif %}">
+            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+              {{ field.label }}
+              {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+            </label>
+            {{ field }}
+            {% if field.help_text %}
+              <div class="form-text">{{ field.help_text }}</div>
+            {% endif %}
+            {% for error in field.errors %}
+              <div class="text-danger small mt-1">{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+
+      {# Line items formset #}
+      {% if lines_formset %}
+      <h6 class="mb-3 fw-bold">Line Items</h6>
+
+      {% if lines_formset.non_form_errors %}
+        <div class="alert alert-danger">
+          {% for error in lines_formset.non_form_errors %}
+            <p class="mb-0">{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="table-responsive">
+        <table class="table erp-table formset-table">
+          <thead>
+            <tr>
+              {% for field in lines_formset.empty_form %}
+                {% if field.name != 'id' and field.name != 'DELETE' %}
+                  <th>{{ field.label }}</th>
+                {% endif %}
+              {% endfor %}
+              <th style="width:50px"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ lines_formset.management_form }}
+            {% for line_form in lines_formset %}
+              <tr class="{% if line_form.DELETE and line_form.DELETE.value %}d-none{% endif %}">
+                {% for field in line_form %}
+                  {% if field.name == 'id' %}
+                    {{ field }}
+                  {% elif field.name == 'DELETE' %}
+                    <td>{{ field }}</td>
+                  {% else %}
+                    <td>
+                      {{ field }}
+                      {% for error in field.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                      {% endfor %}
+                    </td>
+                  {% endif %}
+                {% endfor %}
+                <td class="text-center">
+                  <button type="button" class="btn btn-sm btn-outline-danger remove-line" title="Remove">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <button type="button" class="btn btn-sm btn-outline-primary mb-3" id="add-line">
+        <i class="bi bi-plus"></i> Add line
+      </button>
+      {% endif %}
+
+      <div class="erp-form-actions mt-4">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check-lg"></i> Save
+        </button>
+        <a href="javascript:history.back()" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  var totalForms = document.querySelector('#id_lines-TOTAL_FORMS');
+  if (!totalForms) return;
+  var formCount = parseInt(totalForms.value);
+
+  document.getElementById('add-line').addEventListener('click', function() {
+    var tbody = document.querySelector('.formset-table tbody');
+    var lastRow = tbody.querySelector('tr:last-child');
+    var newRow = lastRow.cloneNode(true);
+
+    // Update form index
+    newRow.innerHTML = newRow.innerHTML.replace(/lines-(\d+)-/g, 'lines-' + formCount + '-');
+    newRow.classList.remove('d-none');
+
+    // Clear values
+    newRow.querySelectorAll('input, textarea, select').forEach(function(el) {
+      if (el.type === 'checkbox') {
+        el.checked = false;
+      } else if (el.tagName !== 'INPUT' || el.type !== 'hidden') {
+        el.value = '';
+      }
+    });
+
+    tbody.appendChild(newRow);
+    formCount++;
+    totalForms.value = formCount;
+  });
+
+  document.querySelectorAll('.remove-line').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var row = btn.closest('tr');
+      var deleteInput = row.querySelector('input[name$="-DELETE"]');
+      if (deleteInput) {
+        deleteInput.checked = true;
+        row.classList.add('d-none');
+      } else {
+        row.remove();
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}
