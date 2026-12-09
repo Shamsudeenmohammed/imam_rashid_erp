@@ -32,12 +32,12 @@
       <div class="card-header"><strong>Profile</strong></div>
       <div class="card-body">
         <dl class="row mb-0">
-          <dt class="col-4 col-sm-5">Full name</dt><dd class="col-8 col-sm-7">{{ user.get_full_name|default:"—" }}</dd>
+          <dt class="col-4 col-sm-5">Full name</dt><dd class="col-8 col-sm-7">{{ user.get_full_name|default:" " }}</dd>
           <dt class="col-4 col-sm-5">Username</dt><dd class="col-8 col-sm-7">@{{ user.username }}</dd>
-          <dt class="col-4 col-sm-5">Email</dt><dd class="col-8 col-sm-7">{{ user.email|default:"—" }}</dd>
-          <dt class="col-4 col-sm-5">Phone</dt><dd class="col-8 col-sm-7">{{ user.phone|default:"—" }}</dd>
-          <dt class="col-4 col-sm-5">Job title</dt><dd class="col-8 col-sm-7">{{ user.job_title|default:"—" }}</dd>
-          <dt class="col-4 col-sm-5">Organization</dt><dd class="col-8 col-sm-7">{{ user.organization.name|default:"—" }}</dd>
+          <dt class="col-4 col-sm-5">Email</dt><dd class="col-8 col-sm-7">{{ user.email|default:" " }}</dd>
+          <dt class="col-4 col-sm-5">Phone</dt><dd class="col-8 col-sm-7">{{ user.phone|default:" " }}</dd>
+          <dt class="col-4 col-sm-5">Job title</dt><dd class="col-8 col-sm-7">{{ user.job_title|default:" " }}</dd>
+          <dt class="col-4 col-sm-5">Organization</dt><dd class="col-8 col-sm-7">{{ user.organization.name|default:" " }}</dd>
           <dt class="col-4 col-sm-5">Status</dt>
           <dd class="col-8 col-sm-7">{% if user.is_active %}<span class="badge badge-soft-success">Active</span>{% else %}<span class="badge badge-soft-secondary">Inactive</span>{% endif %}</dd>
           <dt class="col-4 col-sm-5">Member since</dt><dd class="col-8 col-sm-7">{{ user.date_joined|date:"d M Y" }}</dd>
@@ -66,7 +66,7 @@
                     <span class="text-muted">No roles</span>
                   {% endfor %}
                 </td>
-                <td>{% if access.is_primary %}<span class="badge badge-soft-warning"><i class="bi bi-star-fill"></i></span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                <td>{% if access.is_primary %}<span class="badge badge-soft-warning"><i class="bi bi-star-fill"></i></span>{% else %}<span class="text-muted"> </span>{% endif %}</td>
                 <td>
                   {% if access.is_active %}<span class="badge badge-soft-success">Active</span>
                   {% else %}<span class="badge badge-soft-secondary">Revoked</span>{% endif %}

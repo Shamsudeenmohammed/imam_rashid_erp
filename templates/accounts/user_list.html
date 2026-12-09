@@ -42,8 +42,8 @@
               {% if u.is_superuser %}<span class="badge badge-soft-primary ms-1">Superuser</span>{% endif %}
             </td>
             <td><span class="muted-number">{{ u.username }}</span></td>
-            <td>{{ u.email|default:"—" }}{% if u.phone %}<br><small class="text-muted">{{ u.phone }}</small>{% endif %}</td>
-            <td>{{ u.organization.name|default:"—" }}</td>
+            <td>{{ u.email|default:" " }}{% if u.phone %}<br><small class="text-muted">{{ u.phone }}</small>{% endif %}</td>
+            <td>{{ u.organization.name|default:" " }}</td>
             <td>
               {% if u.is_active %}<span class="badge badge-soft-success">Active</span>
               {% else %}<span class="badge badge-soft-secondary">Inactive</span>{% endif %}

@@ -16,7 +16,7 @@ __all__ = ["Partner", "PARTNER_KIND"]
 class Partner(BaseModel, ActiveModel):
     """A customer, supplier, or both.
 
-    One record holds both faces of a business contact — never two models for
+    One record holds both faces of a business contact   never two models for
     the same entity. Balances are NOT stored: they are derived from invoices,
     payments and purchase orders (single source of truth).
     """

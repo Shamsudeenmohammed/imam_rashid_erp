@@ -81,7 +81,7 @@ class Warehouse(BaseModel, ActiveModel):
 class StockMovement(BaseModel, ProtectedDeleteMixin):
     """The single source of truth for every stock change.
 
-    On-hand balance is derived by summing movements — it is never edited
+    On-hand balance is derived by summing movements   it is never edited
     directly. Correction movements (ADJUSTMENT_IN/OUT, RETURN_*) are used
     instead of deleting history.
 

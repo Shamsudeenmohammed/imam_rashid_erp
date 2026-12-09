@@ -55,7 +55,7 @@
                   {% elif col.boolean %}
                     {% if val %}<i class="bi bi-check-lg text-success"></i>{% else %}<i class="bi bi-x-lg text-muted"></i>{% endif %}
                   {% else %}
-                    {{ val|default:"—" }}
+                    {{ val|default:" " }}
                   {% endif %}
                 {% endwith %}
               </td>

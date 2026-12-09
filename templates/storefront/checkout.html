@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}Checkout — {{ store_profile.display_brand }}{% endblock %}
+{% block title %}Checkout   {{ store_profile.display_brand }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero-small">
@@ -85,7 +85,7 @@
               </span>
               <span class="delivery-option-copy">
                 <strong>{{ radio.choice_label }}</strong>
-                <small>{% if radio.data.value == 'PICKUP' %}Ready when you are — no delivery fee.{% else %}Delivered to your door, anywhere in Ghana.{% endif %}</small>
+                <small>{% if radio.data.value == 'PICKUP' %}Ready when you are   no delivery fee.{% else %}Delivered to your door, anywhere in Ghana.{% endif %}</small>
               </span>
               <span class="delivery-option-price">
                 {% if radio.data.value == 'PICKUP' %}Free{% else %}{{ profile.delivery_fee|money:store_currency }}{% endif %}
@@ -142,7 +142,7 @@
         {% endif %}
 
         <button type="submit" class="btn btn-accent btn-lg btn-block checkout-pay-btn" data-pay-button data-total="{{ total }}">
-          Continue to payment — {{ total|money:store_currency }} <i class="bi bi-arrow-right"></i>
+          Continue to payment   {{ total|money:store_currency }} <i class="bi bi-arrow-right"></i>
         </button>
         <p class="checkout-terms">By placing this order you agree to be contacted about your order. Need help? <a href="{% url 'storefront:contact' %}">Talk to us</a>.</p>
       </section>

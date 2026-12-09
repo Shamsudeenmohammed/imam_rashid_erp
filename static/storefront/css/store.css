@@ -1,7 +1,7 @@
 /* ==========================================================================
-   YADA TECH × SMT — storefront styles
+   YADA TECH × SMT   storefront styles
    A warm, print-studio identity: cream paper, deep ink, vivid orange.
-   No external fonts or images — everything works offline.
+   No external fonts or images   everything works offline.
    ========================================================================== */
 
 :root {
@@ -1320,7 +1320,7 @@ textarea.store-input {
 }
 
 /* --------------------------------------------------------------------------
-   Home — hero
+   Home   hero
    -------------------------------------------------------------------------- */
 
 .hero {
@@ -1711,7 +1711,7 @@ textarea.store-input {
 }
 
 /* --------------------------------------------------------------------------
-   Home — marquee
+   Home   marquee
    -------------------------------------------------------------------------- */
 
 .marquee-strip {
@@ -1758,7 +1758,7 @@ textarea.store-input {
 }
 
 /* --------------------------------------------------------------------------
-   Home — categories
+   Home   categories
    -------------------------------------------------------------------------- */
 
 .category-grid {
@@ -2118,7 +2118,7 @@ textarea.store-input {
 }
 
 /* --------------------------------------------------------------------------
-   Home — custom project banner
+   Home   custom project banner
    -------------------------------------------------------------------------- */
 
 .project-banner {
@@ -2213,7 +2213,7 @@ textarea.store-input {
 }
 
 /* --------------------------------------------------------------------------
-   Home — features, split, stats, final CTA
+   Home   features, split, stats, final CTA
    -------------------------------------------------------------------------- */
 
 .feature-grid {
@@ -5164,7 +5164,7 @@ textarea.store-input {
 }
 
 /* --------------------------------------------------------------------------
-   Responsive — large tablets
+   Responsive   large tablets
    -------------------------------------------------------------------------- */
 
 @media (max-width: 1120px) {
@@ -5222,7 +5222,7 @@ textarea.store-input {
 }
 
 /* --------------------------------------------------------------------------
-   Responsive — tablet
+   Responsive   tablet
    -------------------------------------------------------------------------- */
 
 @media (max-width: 980px) {
@@ -5422,7 +5422,7 @@ textarea.store-input {
 }
 
 /* --------------------------------------------------------------------------
-   Responsive — phone
+   Responsive   phone
    -------------------------------------------------------------------------- */
 
 @media (max-width: 720px) {
@@ -5911,7 +5911,7 @@ textarea.store-input {
 }
 
 /* --------------------------------------------------------------------------
-   Print — clean receipts
+   Print   clean receipts
    -------------------------------------------------------------------------- */
 
 @media print {

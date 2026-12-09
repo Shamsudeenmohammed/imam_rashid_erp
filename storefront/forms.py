@@ -147,7 +147,7 @@ class ContactForm(forms.Form):
                 "list": "contact-subject-suggestions",
             }
         ),
-        help_text="Tell us what you need — print, software, hardware or a mix.",
+        help_text="Tell us what you need   print, software, hardware or a mix.",
     )
     message = forms.CharField(
         label="Your message",

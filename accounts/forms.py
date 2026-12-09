@@ -139,7 +139,7 @@ class RoleForm(BootstrapFormMixin, forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.apply_bootstrap_classes()
         # Only expose ERP app permissions (accounts, organizations, audit and
-        # future local modules) — never Django's internal admin/auth noise.
+        # future local modules)   never Django's internal admin/auth noise.
         self.fields["permissions"].queryset = (
             Permission.objects.select_related("content_type")
             .exclude(content_type__app_label__in=["admin", "auth", "contenttypes", "sessions"])

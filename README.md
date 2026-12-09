@@ -1,12 +1,12 @@
-# YADA TECH X SMT — Printing Business ERP & Public Storefront
+# YADA TECH X SMT   Printing Business ERP & Public Storefront
 
 A production-grade, modular Django platform for a creative technology business. Phase 1 delivers the
 ERP foundation (authentication, organisations, branches, users, roles and permissions); the
 public e-commerce storefront lives at the site root and turns paid orders into ERP records.
 
 The business is no longer print-only: it also builds software systems and sells laptops and
-computer accessories. The platform therefore treats the public catalogue as one combined store —
-printing, branding, packaging, custom software and tech hardware — while every line of it still
+computer accessories. The platform therefore treats the public catalogue as one combined store  
+printing, branding, packaging, custom software and tech hardware   while every line of it still
 posts into the same ERP sales ledger.
 
 ## Stack
@@ -23,20 +23,20 @@ The public storefront is served from `/`. The ERP dashboard is served from `/das
 
 ### Customer-facing areas
 
-- **Home** — hero, announcement bar, marquee, categories, featured products, studio story,
+- **Home**   hero, announcement bar, marquee, categories, featured products, studio story,
   stats, final call to action.
-- **Shop** — searchable, filterable, sortable catalogue. Supports category queries such as
+- **Shop**   searchable, filterable, sortable catalogue. Supports category queries such as
   `/products/?category=1`. Covers printing, branding, packaging, custom software and laptops &
   computer accessories.
-- **Product detail** — gallery/placeholders, price, description, quantity, add/buy now, accordions.
-- **About** — studio story.
-- **Contact** — contact form with quick subject suggestions (custom print, custom software,
+- **Product detail**   gallery/placeholders, price, description, quantity, add/buy now, accordions.
+- **About**   studio story.
+- **Contact**   contact form with quick subject suggestions (custom print, custom software,
   software / system build, laptop & computer enquiry, general question), contact cards, quick
   answers, newsletter aside.
-- **Cart** — session-backed cart with quantity updates, totals and free-delivery progress.
-- **Checkout** — contact + delivery details, summary, Paystack integration.
-- **Payment** — Paystack redirect checkout or clearly labelled local demo payment.
-- **Order tracking/receipt** — lookup by order reference and paid-order receipt with timeline,
+- **Cart**   session-backed cart with quantity updates, totals and free-delivery progress.
+- **Checkout**   contact + delivery details, summary, Paystack integration.
+- **Payment**   Paystack redirect checkout or clearly labelled local demo payment.
+- **Order tracking/receipt**   lookup by order reference and paid-order receipt with timeline,
   invoice details and ERP links.
 
 ### Storefront data

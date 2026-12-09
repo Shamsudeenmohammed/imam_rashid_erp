@@ -37,8 +37,8 @@
             <td class="fw-semibold"><a href="{% url 'organizations:branch_detail' branch.pk %}">{{ branch.name }}</a></td>
             <td><span class="badge bg-light text-dark border">{{ branch.code }}</span></td>
             <td>{{ branch.organization.name }}</td>
-            <td>{{ branch.manager.display_name|default:"—" }}</td>
-            <td>{{ branch.phone|default:"—" }}</td>
+            <td>{{ branch.manager.display_name|default:" " }}</td>
+            <td>{{ branch.phone|default:" " }}</td>
             <td>
               {% if branch.is_active %}<span class="badge badge-soft-success">Active</span>
               {% else %}<span class="badge badge-soft-secondary">Inactive</span>{% endif %}

@@ -197,7 +197,7 @@ class SoftwareAndHardwareCatalogTests(StorefrontTestCase):
             "organization": self.organization,
             "category": self.tech_category,
             "kind": "FINISHED",
-            "name": "Laptop — Developer Ultrabook 14",
+            "name": "Laptop   Developer Ultrabook 14",
             "code": "LAP-TEST-001",
             "description": "Developer laptop with a fast SSD and 16GB RAM.",
             "unit": "pcs",

@@ -22,7 +22,7 @@ class ErpUserAdmin(UserAdmin):
 
     def has_delete_permission(self, request, obj=None):
         # Deactivation is the supported lifecycle. Users with activity history
-        # or the account owner can never be removed — history would be lost.
+        # or the account owner can never be removed   history would be lost.
         if obj is not None and (
             obj.is_account_owner or obj.audit_logs.exists() or obj.branch_accesses.exists()
         ):
@@ -65,5 +65,5 @@ class RoleAdmin(admin.ModelAdmin):
         return readonly
 
     def has_delete_permission(self, request, obj=None):
-        # Roles are deactivated, not deleted — history depends on them.
+        # Roles are deactivated, not deleted   history depends on them.
         return False

@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}Order {{ order.reference }} — {{ store_profile.display_brand }}{% endblock %}
+{% block title %}Order {{ order.reference }}   {{ store_profile.display_brand }}{% endblock %}
 
 {% block content %}
 {% if celebrate and order.status == 'PAID' %}
@@ -11,7 +11,7 @@
     <span class="success-check" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
     <span class="eyebrow">Payment received</span>
     <h1>Thank you, {{ order.customer_name }}.</h1>
-    <p>Your order is confirmed and heading to the studio. Keep your reference safe — it's how we'll track everything.</p>
+    <p>Your order is confirmed and heading to the studio. Keep your reference safe   it's how we'll track everything.</p>
     <div class="success-reference">
       <span>Order reference</span>
       <strong>{{ order.reference }}</strong>

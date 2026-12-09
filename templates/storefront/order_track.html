@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}Track your order — {{ store_profile.display_brand }}{% endblock %}
+{% block title %}Track your order   {{ store_profile.display_brand }}{% endblock %}
 {% block meta_description %}Enter your order reference to see the latest status of your {{ store_profile.display_brand }} order.{% endblock %}
 
 {% block content %}
@@ -68,7 +68,7 @@
         <h3>What the statuses mean</h3>
         <ol class="track-steps">
           <li><span>1</span><div><strong>Awaiting payment</strong><small>Your order is saved. Complete payment to start production.</small></div></li>
-          <li><span>2</span><div><strong>Paid</strong><small>Payment received — your order has joined the studio queue.</small></div></li>
+          <li><span>2</span><div><strong>Paid</strong><small>Payment received   your order has joined the studio queue.</small></div></li>
           <li><span>3</span><div><strong>In production</strong><small>We're printing, finishing and checking your order.</small></div></li>
           <li><span>4</span><div><strong>Ready / completed</strong><small>Pick it up or look out for delivery.</small></div></li>
         </ol>

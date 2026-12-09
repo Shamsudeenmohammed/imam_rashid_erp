@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}Pay for order {{ order.reference }} — {{ store_profile.display_brand }}{% endblock %}
+{% block title %}Pay for order {{ order.reference }}   {{ store_profile.display_brand }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero-small">
@@ -49,7 +49,7 @@
       {% if order.status == 'FAILED' %}
         <div class="payment-status-note warning">
           <i class="bi bi-exclamation-triangle-fill"></i>
-          <span>Your previous payment attempt didn't complete. You can try again below — your order is still saved.</span>
+          <span>Your previous payment attempt didn't complete. You can try again below   your order is still saved.</span>
         </div>
       {% endif %}
 

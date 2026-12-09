@@ -1,6 +1,6 @@
 """Shared, small business helpers used across apps.
 
-Nothing here should become an app-specific rule — single-use rules live in the
+Nothing here should become an app-specific rule   single-use rules live in the
 service module of the owning app.
 """
 

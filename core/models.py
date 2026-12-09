@@ -29,7 +29,7 @@ class ActiveModel(models.Model):
 class ProtectedDeleteMixin(models.Model):
     """Abstract base that forbids hard deletion.
 
-    Important reference and transactional records are never deleted — they are
+    Important reference and transactional records are never deleted   they are
     deactivated (``is_active = False``) so that historical links and audit
     entries stay resolvable. This guard raises ``ProtectedError`` for both the
     Django admin and programmatic ``instance.delete()`` calls.

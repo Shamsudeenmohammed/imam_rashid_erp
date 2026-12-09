@@ -1,7 +1,7 @@
 """Purchasing business rules: purchase orders and goods receipts.
 
 Stock increases only through confirmed goods receipts (``PURCHASE`` movements).
-Receipts are single-entry points — the supplier, PO and branch are fixed at
+Receipts are single-entry points   the supplier, PO and branch are fixed at
 creation and receiving is strictly guard-railed against over-receiving.
 """
 

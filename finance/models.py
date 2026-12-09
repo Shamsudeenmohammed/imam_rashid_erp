@@ -51,7 +51,7 @@ class Expense(BaseModel):
     )
 
     def __str__(self):
-        return f"{self.date} — {self.amount}"
+        return f"{self.date}   {self.amount}"
 
     def category_label(self):
         return dict(EXPENSE_CATEGORY).get(self.category, self.category)

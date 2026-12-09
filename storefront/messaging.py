@@ -115,7 +115,7 @@ def send_sms(*, to, body, sender=None):
 def notify_contact(message, *, to_email=None, to_phone=None, from_email=None):
     """Notify the studio by email and SMS after a public contact message."""
     recipient_email = to_email or getattr(settings, "DEFAULT_FROM_EMAIL", "")
-    subject = f"New storefront enquiry — {message.subject}"
+    subject = f"New storefront enquiry   {message.subject}"
     text = (
         f"{message.name} sent a new storefront enquiry.\n\n"
         f"Subject: {message.subject}\n\n{message.message}\n\n"
@@ -160,7 +160,7 @@ def notify_newsletter(email):
 
 def notify_order_paid(order, *, from_email=None):
     """Send a paid-order confirmation by email and SMS through SailUp."""
-    subject = f"Payment confirmed — {order.reference}"
+    subject = f"Payment confirmed   {order.reference}"
     text = (
         f"Hi {order.customer_name},\n\n"
         f"We received your payment for order {order.reference}. "
@@ -190,7 +190,7 @@ def notify_order_paid(order, *, from_email=None):
 
 def notify_order_failed(order, reason=""):
     """Send a failed-payment notification through SailUp."""
-    subject = f"Payment update — {order.reference}"
+    subject = f"Payment update   {order.reference}"
     text = f"Hi {order.customer_name}, your order {order.reference} did not complete."
     if reason:
         text += f" Reason: {reason}"

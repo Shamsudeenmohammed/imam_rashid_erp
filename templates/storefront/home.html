@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load static storefront_extras %}
 
-{% block title %}{{ store_profile.display_brand }} — {{ store_profile.tagline }}{% endblock %}
+{% block title %}{{ store_profile.display_brand }}   {{ store_profile.tagline }}{% endblock %}
 
 {% block content %}
 <section class="hero">
@@ -59,7 +59,7 @@
           <div class="print-card print-flyer">
             <span class="flyer-kicker">OPEN DAY</span>
             <strong>SAT 12<br>OCT</strong>
-            <span class="flyer-small">10AM — 4PM</span>
+            <span class="flyer-small">10AM   4PM</span>
           </div>
           <span class="float-pill float-pill-1"><i class="bi bi-palette"></i> Full colour</span>
           <span class="float-pill float-pill-2"><i class="bi bi-layers"></i> 350gsm stock</span>
@@ -239,7 +239,7 @@
           <span class="studio-card-pattern" aria-hidden="true"></span>
           <span class="studio-mark"><i class="bi bi-printer-fill"></i></span>
           <blockquote>“Good print doesn't just look nice. It makes people pick it up, keep it and remember who made it.”</blockquote>
-          <span class="studio-sign">— The {{ store_profile.display_brand }} team</span>
+          <span class="studio-sign"> The {{ store_profile.display_brand }} team</span>
         </div>
       {% endif %}
     </div>
@@ -278,7 +278,7 @@
   <div class="container">
     <div class="final-cta reveal">
       <span class="eyebrow">Let's make something great</span>
-      <h2>Ready to put your brand on paper — or your idea on a screen?</h2>
+      <h2>Ready to put your brand on paper   or your idea on a screen?</h2>
       <p>Shop ready-to-order products and tech hardware, or tell us about a custom print or software project. We'll help you choose the right finish, stack and timeline.</p>
       <div class="final-cta-actions">
         <a href="{% url 'storefront:shop' %}" class="btn btn-accent btn-lg">Shop products <i class="bi bi-arrow-right"></i></a>

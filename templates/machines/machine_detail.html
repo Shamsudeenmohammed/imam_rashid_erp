@@ -63,8 +63,8 @@
           {% for job in current_jobs %}
           <tr>
             <td>{{ job.number }}</td>
-            <td>{{ job.customer|default:"—" }}</td>
-            <td>{{ job.product|default:"—" }}</td>
+            <td>{{ job.customer|default:" " }}</td>
+            <td>{{ job.product|default:" " }}</td>
             <td>{{ job.quantity }}</td>
             <td><span class="badge {{ job.status_label|badge }}">{{ job.status_label }}</span></td>
             <td class="text-end">
@@ -112,7 +112,7 @@
             <td><span class="badge {{ rec.type_label|badge }}">{{ rec.type_label }}</span></td>
             <td><span class="badge {{ rec.status_label|badge }}">{{ rec.status_label }}</span></td>
             <td>{{ rec.cost|money }}</td>
-            <td>{{ rec.description|default:"—" }}</td>
+            <td>{{ rec.description|default:" " }}</td>
           </tr>
           {% endfor %}
         </tbody>

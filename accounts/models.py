@@ -108,7 +108,7 @@ class Role(ProtectedDeleteMixin, BaseModel):
 
     Roles are assigned to a user per-branch through
     ``organizations.BranchAccess``. Permissions are enforced in views, URLs
-    and APIs — never by hiding buttons alone.
+    and APIs   never by hiding buttons alone.
     """
 
     class Meta:
@@ -123,7 +123,7 @@ class Role(ProtectedDeleteMixin, BaseModel):
         ]
 
     delete_guard_message = (
-        "Roles cannot be deleted — branch accesses depend on them. Deactivate the role instead."
+        "Roles cannot be deleted   branch accesses depend on them. Deactivate the role instead."
     )
 
     name = models.CharField(max_length=100)

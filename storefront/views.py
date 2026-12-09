@@ -284,7 +284,7 @@ class ContactView(FormView):
         message = ContactMessage.objects.create(**data)
         messages.success(
             self.request,
-            "Thanks for reaching out — we've received your message and will reply shortly.",
+            "Thanks for reaching out   we've received your message and will reply shortly.",
         )
         profile = StoreProfile.load()
         try:
@@ -316,7 +316,7 @@ class NewsletterSubscribeView(View):
             created = True
 
         if created:
-            messages.success(request, "You're on the list — watch your inbox.")
+            messages.success(request, "You're on the list   watch your inbox.")
             try:
                 notify_newsletter(subscriber.email)
             except Exception as exc:
@@ -477,7 +477,7 @@ class CheckoutView(FormView):
         self.profile = StoreProfile.load()
         self.cart = Cart(request)
         if not self.cart.lines:
-            messages.info(request, "Your cart is empty — add a product to continue.")
+            messages.info(request, "Your cart is empty   add a product to continue.")
             return redirect("storefront:cart")
         return super().dispatch(request, *args, **kwargs)
 
@@ -702,7 +702,7 @@ class PaystackCallbackView(View):
             channel=data.get("channel", ""),
             source="callback",
         )
-        messages.success(request, "Payment received — thank you!")
+        messages.success(request, "Payment received   thank you!")
         url = reverse("storefront:order_detail", args=[order.reference])
         return redirect(f"{url}?celebrate=1")
 

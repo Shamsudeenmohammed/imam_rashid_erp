@@ -49,8 +49,8 @@
               {% if entry.message %}<div class="small text-muted">{{ entry.message }}</div>{% endif %}
             </td>
             <td>{{ entry.user.username|default:"system" }}</td>
-            <td>{{ entry.branch.name|default:"—" }}</td>
-            <td class="text-muted">{{ entry.ip_address|default:"—" }}</td>
+            <td>{{ entry.branch.name|default:" " }}</td>
+            <td class="text-muted">{{ entry.ip_address|default:" " }}</td>
           </tr>
         {% empty %}
           <tr><td colspan="6">{% include "partials/empty_row.html" with text="No audit entries match." %}</td></tr>

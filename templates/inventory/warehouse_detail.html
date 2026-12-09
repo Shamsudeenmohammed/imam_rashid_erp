@@ -69,7 +69,7 @@
             <td><span class="badge {{ m.type_label|badge }}">{{ m.type_label }}</span></td>
             <td>{{ m.quantity }}</td>
             <td>{{ m.net_quantity }}</td>
-            <td>{{ m.user|default:"—" }}</td>
+            <td>{{ m.user|default:" " }}</td>
           </tr>
           {% endfor %}
         </tbody>

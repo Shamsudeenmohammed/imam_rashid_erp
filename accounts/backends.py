@@ -13,8 +13,8 @@ class RoleBackend(ModelBackend):
 
     Results are resolved with a single joined query and cached on the user
     instance for the lifetime of the request (mirroring ``ModelBackend``),
-    which keeps repeated ``has_perm()`` checks — sidebar rendering, mixins,
-    template ``perms`` lookups — from repeating the same queries.
+    which keeps repeated ``has_perm()`` checks   sidebar rendering, mixins,
+    template ``perms`` lookups   from repeating the same queries.
     """
 
     def get_user_permissions(self, user_obj, obj=None):

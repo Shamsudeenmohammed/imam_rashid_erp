@@ -46,11 +46,11 @@
       <div class="card-body">
         <dl class="row mb-0">
           <dt class="col-sm-4">Business name</dt><dd class="col-sm-8">{{ org.name }}</dd>
-          <dt class="col-sm-4">Registration / TIN</dt><dd class="col-sm-8">{{ org.registration_number|default:"—" }}</dd>
-          <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">{{ org.phone|default:"—" }}</dd>
-          <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ org.email|default:"—" }}</dd>
-          <dt class="col-sm-4">Address</dt><dd class="col-sm-8">{{ org.address|default:"—" }}</dd>
-          <dt class="col-sm-4">Tax number</dt><dd class="col-sm-8">{{ org.tax_number|default:"—" }}</dd>
+          <dt class="col-sm-4">Registration / TIN</dt><dd class="col-sm-8">{{ org.registration_number|default:" " }}</dd>
+          <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">{{ org.phone|default:" " }}</dd>
+          <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ org.email|default:" " }}</dd>
+          <dt class="col-sm-4">Address</dt><dd class="col-sm-8">{{ org.address|default:" " }}</dd>
+          <dt class="col-sm-4">Tax number</dt><dd class="col-sm-8">{{ org.tax_number|default:" " }}</dd>
           <dt class="col-sm-4">Default tax rate</dt><dd class="col-sm-8">{{ org.default_tax_rate }}%</dd>
           <dt class="col-sm-4">Currency</dt><dd class="col-sm-8">{{ org.currency }}</dd>
           <dt class="col-sm-4">Created</dt><dd class="col-sm-8">{{ org.created_at|date:"d M Y H:i" }}</dd>

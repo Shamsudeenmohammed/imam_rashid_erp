@@ -6,7 +6,7 @@ the single source of truth (``catalog.Product``), so the storefront picks these
 up automatically through the normal selectors.
 
 The seed only creates rows when they do not exist yet, mirroring the behaviour
-of the storefront profile seed.  Images are intentionally left blank here —
+of the storefront profile seed.  Images are intentionally left blank here  
 staff upload product photos through the ERP catalog admin.
 """
 
@@ -24,8 +24,8 @@ SERVICES = [
         "badge": "Bestseller",
         "is_featured": True,
         "description": (
-            "A tailored web application for your business — booking, CRM, "
-            "orders or customer portal — designed with you and built by our team."
+            "A tailored web application for your business   booking, CRM, "
+            "orders or customer portal   designed with you and built by our team."
         ),
         "notes": "Quote-only service. Scope the product to a fixed-price build or a monthly support retainer.",
     },
@@ -48,7 +48,7 @@ SERVICES = [
 HARDWARE = [
     {
         "code": "LAP-001",
-        "name": 'Laptop — Developer Ultrabook 14',
+        "name": 'Laptop   Developer Ultrabook 14',
         "kind": "FINISHED",
         "unit": "pcs",
         "selling_price": "1299.00",
@@ -57,12 +57,12 @@ HARDWARE = [
         "is_featured": True,
         "description": (
             "A 14-inch developer laptop with a fast SSD, 16GB RAM and a crisp "
-            "screen — ready for your stack, your designs and your demos."
+            "screen   ready for your stack, your designs and your demos."
         ),
     },
     {
         "code": "LAP-002",
-        "name": 'Laptop — Executive Ultrabook 13',
+        "name": 'Laptop   Executive Ultrabook 13',
         "kind": "FINISHED",
         "unit": "pcs",
         "selling_price": "999.00",

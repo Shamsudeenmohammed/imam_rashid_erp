@@ -29,7 +29,7 @@
         <tbody>
           {% for line in lines %}
           <tr>
-            <td>{{ line.product|default:"—" }}</td>
+            <td>{{ line.product|default:" " }}</td>
             <td>{{ line.description }}</td>
             <td>{{ line.quantity }}</td>
             <td>{{ line.unit_price|money }}</td>
@@ -76,8 +76,8 @@
             <td>{{ p.date }}</td>
             <td>{{ p.amount|money }}</td>
             <td>{{ p.method_label }}</td>
-            <td>{{ p.reference|default:"—" }}</td>
-            <td>{{ p.received_by|default:"—" }}</td>
+            <td>{{ p.reference|default:" " }}</td>
+            <td>{{ p.received_by|default:" " }}</td>
           </tr>
           {% endfor %}
         </tbody>

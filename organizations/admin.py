@@ -14,7 +14,7 @@ class OrganizationAdmin(admin.ModelAdmin):
         return False
 
     def has_delete_permission(self, request, obj=None):
-        # Organizations are soft-disabled, never deleted — every record hangs off them.
+        # Organizations are soft-disabled, never deleted   every record hangs off them.
         return False
 
 
@@ -35,7 +35,7 @@ class BranchAdmin(admin.ModelAdmin):
     inlines = [BranchAccessInline]
 
     def has_delete_permission(self, request, obj=None):
-        # Branches are deactivated, never deleted — stock and history belong to them.
+        # Branches are deactivated, never deleted   stock and history belong to them.
         return False
 
 

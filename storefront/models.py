@@ -97,7 +97,7 @@ class StoreProfile(BaseModel):
     hero_subtitle = models.TextField(
         blank=True,
         default=(
-            "From everyday print to show-stopping brand experiences — we turn "
+            "From everyday print to show-stopping brand experiences   we turn "
             "your ideas into things people can hold, share and remember."
         ),
     )
@@ -115,7 +115,7 @@ class StoreProfile(BaseModel):
         blank=True,
         default=(
             "We are a full-service print studio helping businesses show up "
-            "beautifully — online and in the real world."
+            "beautifully   online and in the real world."
         ),
     )
     about_body = models.TextField(
@@ -133,7 +133,7 @@ class StoreProfile(BaseModel):
     mission = models.TextField(
         blank=True,
         default=(
-            "To make great print accessible to every business — with honest "
+            "To make great print accessible to every business   with honest "
             "pricing, thoughtful design and reliable delivery."
         ),
     )
@@ -385,7 +385,7 @@ class OnlineOrder(BaseModel):
     )
 
     def __str__(self):
-        return f"{self.reference} — {self.customer_name}"
+        return f"{self.reference}   {self.customer_name}"
 
     @property
     def is_paid(self):
@@ -484,7 +484,7 @@ class ContactMessage(BaseModel):
     is_read = models.BooleanField(default=False)
 
     def __str__(self):
-        return f"{self.subject} — {self.name}"
+        return f"{self.subject}   {self.name}"
 
 
 class NewsletterSubscriber(BaseModel):

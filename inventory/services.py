@@ -1,4 +1,4 @@
-"""Inventory services — every stock change flows through here.
+"""Inventory services   every stock change flows through here.
 
 Callers wrap multi-step operations in ``transaction.atomic()``. This module
 is the single source of truth for on-hand balance (derived from movements).
@@ -123,7 +123,7 @@ def adjust_stock(
 def transfer_stock(
     *, product, warehouse_from, warehouse_to, quantity, note="", user=None
 ):
-    """Move stock between warehouses — two ledger legs in one transaction."""
+    """Move stock between warehouses   two ledger legs in one transaction."""
     if warehouse_from.pk == warehouse_to.pk:
         raise ValidationError("Source and destination warehouse must differ.")
     if warehouse_from.branch_id != warehouse_to.branch_id:

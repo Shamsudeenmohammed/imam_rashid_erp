@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}{{ product.name }} — {{ store_profile.display_brand }}{% endblock %}
+{% block title %}{{ product.name }}   {{ store_profile.display_brand }}{% endblock %}
 {% block meta_description %}{{ product.description|default:product.notes|striptags|truncatechars:160 }}{% endblock %}
 
 {% block content %}

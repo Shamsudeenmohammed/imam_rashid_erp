@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}About {{ store_profile.display_brand }} — {{ store_profile.tagline }}{% endblock %}
+{% block title %}About {{ store_profile.display_brand }}   {{ store_profile.tagline }}{% endblock %}
 {% block meta_description %}{{ store_profile.about_lead|striptags|truncatechars:160 }}{% endblock %}
 
 {% block content %}
@@ -29,7 +29,7 @@
       <aside class="about-hero-card" aria-label="Studio at a glance">
         <span class="about-hero-pattern" aria-hidden="true"></span>
         <span class="about-hero-mark"><i class="bi bi-printer-fill"></i></span>
-        <p class="about-hero-quote">“{{ store_profile.tagline }} — made with care in Accra.”</p>
+        <p class="about-hero-quote">“{{ store_profile.tagline }}   made with care in Accra.”</p>
         <div class="about-hero-stats">
           <div><strong>{{ store_profile.years_experience }}+</strong><span>Years</span></div>
           <div><strong>{{ store_profile.projects_delivered }}+</strong><span>Projects</span></div>
@@ -50,7 +50,7 @@
           <span class="studio-card-pattern" aria-hidden="true"></span>
           <span class="studio-mark"><i class="bi bi-printer-fill"></i></span>
           <blockquote>“Good print doesn't just look nice. It makes people pick it up, keep it and remember who made it.”</blockquote>
-          <span class="studio-sign">— The {{ store_profile.display_brand }} team</span>
+          <span class="studio-sign">  The {{ store_profile.display_brand }} team</span>
         </div>
       {% endif %}
     </div>

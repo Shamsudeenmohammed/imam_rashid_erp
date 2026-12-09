@@ -97,7 +97,7 @@ class MaintenanceRecord(BaseModel, ProtectedDeleteMixin):
         verbose_name_plural = "maintenance records"
 
     delete_guard_message = (
-        "Maintenance history cannot be deleted — it is an audit of machine health."
+        "Maintenance history cannot be deleted   it is an audit of machine health."
     )
 
     machine = models.ForeignKey(
@@ -112,7 +112,7 @@ class MaintenanceRecord(BaseModel, ProtectedDeleteMixin):
     note = models.TextField(blank=True)
 
     def __str__(self):
-        return f"{self.machine} — {self.get_type_display()}"
+        return f"{self.machine}   {self.get_type_display()}"
 
     def type_label(self):
         return dict(MAINTENANCE_TYPE).get(self.type, self.type)

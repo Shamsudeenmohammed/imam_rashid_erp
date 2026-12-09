@@ -10,13 +10,13 @@ __all__ = ["Organization", "Branch", "BranchAccess"]
 
 
 class Organization(ProtectedDeleteMixin, BaseModel, ActiveModel):
-    """The legal/business entity — e.g. YADA TECH X SMT.
+    """The legal/business entity   e.g. YADA TECH X SMT.
 
     One organization owns all branches, warehouses, employees and documents.
     The architecture keeps it a normal (non row-sharded) table so the business
     can grow without a redesign; access control happens at the branch level.
 
-    The organization is never deleted — it is deactivated. Every record in the
+    The organization is never deleted   it is deactivated. Every record in the
     ERP hangs off it, so hard deletion would destroy the whole history.
     """
 
@@ -35,7 +35,7 @@ class Organization(ProtectedDeleteMixin, BaseModel, ActiveModel):
         ]
 
     delete_guard_message = (
-        "The organization cannot be deleted — deactivate it instead."
+        "The organization cannot be deleted   deactivate it instead."
     )
 
     name = models.CharField(max_length=200)
@@ -81,7 +81,7 @@ class Branch(ProtectedDeleteMixin, BaseModel, ActiveModel):
         ]
 
     delete_guard_message = (
-        "Branches cannot be deleted — deactivate them instead."
+        "Branches cannot be deleted   deactivate them instead."
     )
 
     organization = models.ForeignKey(

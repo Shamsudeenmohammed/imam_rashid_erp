@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}Your cart — {{ store_profile.display_brand }}{% endblock %}
+{% block title %}Your cart   {{ store_profile.display_brand }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero-small">
@@ -13,7 +13,7 @@
     </nav>
     <span class="eyebrow">Almost yours</span>
     <h1>Your cart</h1>
-    <p>{% if lines %}{{ cart.total_quantity }} item{{ cart.total_quantity|pluralize }} ready for checkout.{% else %}Nothing here yet — let's fix that.{% endif %}</p>
+    <p>{% if lines %}{{ cart.total_quantity }} item{{ cart.total_quantity|pluralize }} ready for checkout.{% else %}Nothing here yet   let's fix that.{% endif %}</p>
   </div>
 </section>
 

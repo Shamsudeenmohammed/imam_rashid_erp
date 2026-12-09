@@ -34,9 +34,9 @@
       <div class="card-body">
         <dl class="row mb-0">
           <dt class="col-4 col-sm-5">Code</dt><dd class="col-8 col-sm-7"><span class="badge bg-light text-dark border">{{ branch.code }}</span></dd>
-          <dt class="col-4 col-sm-5">Address</dt><dd class="col-8 col-sm-7">{{ branch.address|default:"—" }}</dd>
-          <dt class="col-4 col-sm-5">Phone</dt><dd class="col-8 col-sm-7">{{ branch.phone|default:"—" }}</dd>
-          <dt class="col-4 col-sm-5">Manager</dt><dd class="col-8 col-sm-7">{{ branch.manager.display_name|default:"—" }}</dd>
+          <dt class="col-4 col-sm-5">Address</dt><dd class="col-8 col-sm-7">{{ branch.address|default:" " }}</dd>
+          <dt class="col-4 col-sm-5">Phone</dt><dd class="col-8 col-sm-7">{{ branch.phone|default:" " }}</dd>
+          <dt class="col-4 col-sm-5">Manager</dt><dd class="col-8 col-sm-7">{{ branch.manager.display_name|default:" " }}</dd>
           <dt class="col-4 col-sm-5">Status</dt>
           <dd class="col-8 col-sm-7">{% if branch.is_active %}<span class="badge badge-soft-success">Active</span>{% else %}<span class="badge badge-soft-secondary">Inactive</span>{% endif %}</dd>
         </dl>
@@ -64,7 +64,7 @@
                     <span class="text-muted">No roles</span>
                   {% endfor %}
                 </td>
-                <td>{% if access.is_primary %}<span class="badge badge-soft-warning"><i class="bi bi-star-fill"></i></span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                <td>{% if access.is_primary %}<span class="badge badge-soft-warning"><i class="bi bi-star-fill"></i></span>{% else %}<span class="text-muted"> </span>{% endif %}</td>
                 <td>
                   {% if access.is_active %}<span class="badge badge-soft-success">Active</span>
                   {% else %}<span class="badge badge-soft-secondary">Revoked</span>{% endif %}

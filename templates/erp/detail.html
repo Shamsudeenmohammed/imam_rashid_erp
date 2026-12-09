@@ -39,7 +39,7 @@
                   {% elif "margin" in key %}
                     {{ val|floatformat:1 }}%
                   {% elif val == "" or val == None %}
-                    <span class="text-muted">—</span>
+                    <span class="text-muted"> </span>
                   {% else %}
                     {{ val }}
                   {% endif %}
