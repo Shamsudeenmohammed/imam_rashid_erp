@@ -133,8 +133,10 @@ class DjangoAdminThemeTests(TestCase):
         self.client.force_login(self.staff)
         response = self.client.get(reverse("admin:index"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "adminlte.min.css")  # AdminLTE framework
-        self.assertContains(response, "admin-jazzmin.css")  # custom layer
+        # Filenames are hashed by manifest storage in production, so match the
+        # stable part of each asset path rather than the unhashed filename.
+        self.assertContains(response, "vendor/adminlte/css/adminlte.min")  # AdminLTE framework
+        self.assertContains(response, "css/admin-jazzmin.")  # custom layer
         self.assertContains(response, "YADA TECH X SMT Backend")
 
     def test_jazzmin_custom_features_enabled(self):
