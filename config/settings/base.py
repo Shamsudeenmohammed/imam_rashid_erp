@@ -214,9 +214,14 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "config.storage.ERPHashedStaticFilesStorage",
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+# Jazzmin 3.x renders {% static "vendor/bootswatch" %} for a *directory*.
+# Directories never appear in the manifest, so let WhiteNoise fall back to the
+# plain path for them instead of raising. Genuinely missing files still fail.
+WHITENOISE_MANIFEST_STRICT = False
 
 
 MEDIA_URL = "/media/"
