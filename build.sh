@@ -2,14 +2,20 @@
 #!/usr/bin/env bash
 set -o errexit
 
-# Install dependencies
+echo "Installing dependencies..."
 pip install -r requirements.txt
 
-# Collect static files
-python manage.py collectstatic --noinput
+echo "Checking application CSS..."
+python manage.py findstatic css/app.css --verbosity 2
+python manage.py findstatic css/admin-jazzmin.css --verbosity 2
 
-# Apply database migrations
+echo "Collecting static files..."
+python manage.py collectstatic --noinput --clear
+
+echo "Running database migrations..."
 python manage.py migrate
+
+echo "Build completed successfully!"
 
 # Create superuser if one does not already exist
 python manage.py shell <<'PY'
