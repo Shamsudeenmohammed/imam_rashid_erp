@@ -14,6 +14,7 @@ needs manual attention later.
 import re
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
@@ -40,14 +41,14 @@ PAYMENT_STATUS = [
 
 FULFILMENT_STATUS = [
     ("NEW", "New order"),
-    ("PROCESSING", "In production"),
+    ("PROCESSING", "In progress"),
     ("READY", "Ready for pickup / dispatch"),
     ("COMPLETED", "Completed"),
     ("CANCELLED", "Cancelled"),
 ]
 
 DELIVERY_METHODS = [
-    ("PICKUP", "Pick up from the studio"),
+    ("PICKUP", "Pick up from our office"),
     ("DELIVERY", "Deliver to my address"),
 ]
 
@@ -81,67 +82,70 @@ class StoreProfile(BaseModel):
         help_text="Leave blank to use the organization name.",
     )
     tagline = models.CharField(
-        max_length=120, blank=True, default="Printing, branding & packaging"
+        max_length=120, blank=True, default="Software, security, print & IT"
     )
     announcement = models.CharField(
         max_length=200,
         blank=True,
-        default="Nationwide delivery available · Secure payment with Paystack",
+        default="Software, CCTV, custom printing & IT gadgets · Nationwide delivery",
     )
     hero_eyebrow = models.CharField(
-        max_length=120, blank=True, default="Accra's print & brand studio"
+        max_length=120, blank=True, default="Digital & IT services in Northern"
     )
     hero_title = models.CharField(
-        max_length=200, blank=True, default="Big ideas, beautifully printed."
+        max_length=200, blank=True, default="Technology that works for your business."
     )
     hero_subtitle = models.TextField(
         blank=True,
         default=(
-            "From everyday print to show-stopping brand experiences   we turn "
-            "your ideas into things people can hold, share and remember."
+            "We build software, install CCTV systems, print custom T-shirts and "
+            "supply reliable laptops and IT accessories — all from one team you "
+            "can call."
         ),
     )
     hero_image = models.ImageField(
         upload_to="storefront/hero/",
         blank=True,
-        help_text="Optional hero image. Leave blank for the built-in print collage.",
+        help_text="Optional hero image. Leave blank for the built-in technology collage.",
     )
 
     # About --------------------------------------------------------------
     about_title = models.CharField(
-        max_length=200, blank=True, default="We make print feel personal."
+        max_length=200, blank=True, default="We make technology practical."
     )
     about_lead = models.TextField(
         blank=True,
         default=(
-            "We are a full-service print studio helping businesses show up "
-            "beautifully   online and in the real world."
+            "We are a digital and IT services company helping businesses run "
+            "better, stay secure and look professional — online and on the ground."
         ),
     )
     about_body = models.TextField(
         blank=True,
         default=(
-            "What started as a small print shop has grown into a team of "
-            "designers, press operators and finishing specialists who care "
-            "about the details.\n\n"
-            "We combine modern equipment with a hands-on approach: you talk to "
-            "the people doing the work, and we keep you updated from first "
-            "proof to final delivery. Whether you need fifty business cards or "
-            "a full brand rollout, every job gets the same care."
+            "We started with a simple belief: technology should solve real "
+            "problems, not create new ones. Today our team develops software, "
+            "installs and maintains CCTV systems, prints custom apparel and "
+            "supplies the laptops and accessories businesses rely on every day.\n\n"
+            "You deal directly with the people doing the work. We start by "
+            "understanding what you need, explain the options in plain language, "
+            "and stay available after delivery. Whether it is a new website, a "
+            "camera system for your shop, branded T-shirts for your team or a "
+            "batch of laptops, every job gets the same care."
         ),
     )
     mission = models.TextField(
         blank=True,
         default=(
-            "To make great print accessible to every business   with honest "
-            "pricing, thoughtful design and reliable delivery."
+            "To give businesses one reliable partner for the software, security, "
+            "printing and IT equipment they need to grow."
         ),
     )
     vision = models.TextField(
         blank=True,
         default=(
-            "To be the print partner growing brands in Ghana trust first, "
-            "because our work speaks before we do."
+            "To be the digital and IT partner businesses in Ghana trust first — "
+            "known for practical solutions, honest advice and dependable support."
         ),
     )
     about_image = models.ImageField(
@@ -309,6 +313,7 @@ class OnlineOrder(BaseModel):
         indexes = [
             models.Index(fields=["status", "-created_at"]),
             models.Index(fields=["email"]),
+            models.Index(fields=["customer", "-created_at"]),
         ]
 
     organization = models.ForeignKey(
@@ -326,6 +331,14 @@ class OnlineOrder(BaseModel):
         related_name="online_orders",
     )
     reference = models.CharField(max_length=32, unique=True)
+    customer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="customer_orders",
+        help_text="Customer account that placed this order, when signed in.",
+    )
     customer_name = models.CharField(max_length=200)
     email = models.EmailField()
     phone = models.CharField(max_length=30)

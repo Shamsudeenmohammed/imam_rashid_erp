@@ -422,7 +422,7 @@
         var label = payButton.querySelector(".btn-label");
         if (label) {
           label.innerHTML =
-            "Continue to payment   " +
+            "Continue to payment · " +
             formatMoney(total) +
             ' <i class="bi bi-arrow-right"></i>';
         }
@@ -624,7 +624,7 @@
               showToast("Copied to clipboard.", "success");
             })
             .catch(function () {
-              showToast("Couldn't copy automatically   please select it.", "error");
+              showToast("Couldn't copy automatically, please select it.", "error");
             });
         });
       }

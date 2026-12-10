@@ -2,6 +2,15 @@ from django.urls import path
 
 from .views import (
     AboutView,
+    AccountClaimOrderView,
+    AccountHomeView,
+    AccountLoginView,
+    AccountLogoutView,
+    AccountOrderDetailView,
+    AccountOrderListView,
+    AccountPasswordChangeView,
+    AccountProfileView,
+    AccountSignupView,
     AddToCartView,
     CartView,
     CheckoutView,
@@ -66,6 +75,29 @@ urlpatterns = [
         name="paystack_webhook",
     ),
     path("orders/track/", TrackOrderView.as_view(), name="order_track"),
+    # Customer accounts --------------------------------------------------
+    path("account/signup/", AccountSignupView.as_view(), name="account_signup"),
+    path("account/login/", AccountLoginView.as_view(), name="account_login"),
+    path("account/logout/", AccountLogoutView.as_view(), name="account_logout"),
+    path("account/", AccountHomeView.as_view(), name="account_home"),
+    path("account/orders/", AccountOrderListView.as_view(), name="account_orders"),
+    path(
+        "account/orders/claim/",
+        AccountClaimOrderView.as_view(),
+        name="account_order_claim",
+    ),
+    path(
+        "account/orders/<str:reference>/",
+        AccountOrderDetailView.as_view(),
+        name="account_order_detail",
+    ),
+    path("account/profile/", AccountProfileView.as_view(), name="account_profile"),
+    path(
+        "account/password/",
+        AccountPasswordChangeView.as_view(),
+        name="account_password_change",
+    ),
+    # Public order receipts / tracking -----------------------------------
     path(
         "orders/<str:reference>/",
         OrderDetailView.as_view(),

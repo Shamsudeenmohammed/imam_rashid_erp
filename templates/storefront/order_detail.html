@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}Order {{ order.reference }}   {{ store_profile.display_brand }}{% endblock %}
+{% block title %}Order {{ order.reference }} &middot; {{ store_profile.display_brand }}{% endblock %}
 
 {% block content %}
 {% if celebrate and order.status == 'PAID' %}
@@ -11,7 +11,7 @@
     <span class="success-check" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
     <span class="eyebrow">Payment received</span>
     <h1>Thank you, {{ order.customer_name }}.</h1>
-    <p>Your order is confirmed and heading to the studio. Keep your reference safe   it's how we'll track everything.</p>
+    <p>Your order is confirmed and with our team. Keep your reference safe; it is how we will track everything.</p>
     <div class="success-reference">
       <span>Order reference</span>
       <strong>{{ order.reference }}</strong>
@@ -29,9 +29,15 @@
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="{% url 'storefront:home' %}">Home</a>
       <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      {% if account_view %}
+        <a href="{% url 'storefront:account_home' %}">My account</a>
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        <a href="{% url 'storefront:account_orders' %}">My orders</a>
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      {% endif %}
       <span>Order {{ order.reference }}</span>
     </nav>
-    <span class="eyebrow">Order details</span>
+    <span class="eyebrow">{% if account_view %}My order{% else %}Order details{% endif %}</span>
     <h1>Order {{ order.reference }}</h1>
     <p>Placed {{ order.created_at|date:"j M Y, g:i a" }}. Keep this page for your records.</p>
   </div>
@@ -46,7 +52,7 @@
           <i class="bi bi-clock-history"></i>
           <div>
             <strong>Payment is still pending.</strong>
-            <p>Your order is saved but not yet paid. Complete payment to send it to the studio.</p>
+            <p>Your order is saved but not yet paid. Complete payment to send it to our team.</p>
           </div>
           <a href="{% url 'storefront:payment' order.reference %}" class="btn btn-accent">Pay now</a>
         </div>
@@ -64,7 +70,7 @@
           <i class="bi bi-check-circle-fill"></i>
           <div>
             <strong>Payment confirmed.</strong>
-            <p>We've received your payment and your order is with the studio.</p>
+            <p>We have received your payment and your order is with our team.</p>
           </div>
           <button type="button" class="btn btn-outline" data-print><i class="bi bi-printer"></i> Print receipt</button>
         </div>
@@ -127,7 +133,7 @@
           </li>
           <li class="{% if order.fulfilment_status == 'PROCESSING' %}current{% elif order.fulfilment_status == 'READY' or order.fulfilment_status == 'COMPLETED' %}done{% elif order.is_paid %}current{% endif %}">
             <span class="timeline-dot">{% if order.fulfilment_status == 'READY' or order.fulfilment_status == 'COMPLETED' %}<i class="bi bi-check-lg"></i>{% else %}3{% endif %}</span>
-            <div><strong>In production</strong><small>We prepare, print and check your order.</small></div>
+            <div><strong>In progress</strong><small>We prepare, check and get your order ready.</small></div>
           </li>
           <li class="{% if order.fulfilment_status == 'COMPLETED' %}done{% elif order.fulfilment_status == 'READY' %}current{% endif %}">
             <span class="timeline-dot">{% if order.fulfilment_status == 'COMPLETED' %}<i class="bi bi-check-lg"></i>{% else %}4{% endif %}</span>
@@ -154,7 +160,7 @@
             {% if order.delivery_method == 'PICKUP' %}
               <strong>{{ store_profile.display_brand }}</strong>
               <p>{{ store_profile.display_address|linebreaksbr }}</p>
-              {% if store_profile.business_hours %}<p class="muted">{{ store_profile.business_hours|linebreaksbr }}</p>{% endif %}
+              {% if store_profile.business_hours %}<p class="muted">{{ store_profile.business_hours|clean_copy|linebreaksbr }}</p>{% endif %}
             {% else %}
               <strong>{{ order.delivery_address }}</strong>
               <p>{{ order.delivery_label }}</p>
@@ -184,7 +190,7 @@
         <span class="order-help-icon"><i class="bi bi-chat-heart"></i></span>
         <h3>Need a hand?</h3>
         <p>Questions about this order? Send us your reference and we'll take it from there.</p>
-        <a href="{% url 'storefront:contact' %}?subject=Help%20with%20order%20{{ order.reference|urlencode }}" class="btn btn-ink btn-block">Contact the studio</a>
+        <a href="{% url 'storefront:contact' %}?subject=Help%20with%20order%20{{ order.reference|urlencode }}" class="btn btn-ink btn-block">Contact our team</a>
         {% if store_profile.whatsapp_url %}
           <a href="{{ store_profile.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-block"><i class="bi bi-whatsapp"></i> WhatsApp us</a>
         {% endif %}
@@ -198,7 +204,11 @@
         <button type="button" class="btn btn-outline btn-block" data-print><i class="bi bi-printer"></i> Print receipt</button>
       </div>
 
-      <a href="{% url 'storefront:shop' %}" class="text-link order-continue"><i class="bi bi-arrow-left"></i> Continue shopping</a>
+      {% if account_view %}
+        <a href="{% url 'storefront:account_orders' %}" class="text-link order-continue"><i class="bi bi-arrow-left"></i> Back to my orders</a>
+      {% else %}
+        <a href="{% url 'storefront:shop' %}" class="text-link order-continue"><i class="bi bi-arrow-left"></i> Continue shopping</a>
+      {% endif %}
     </aside>
   </div>
 </section>

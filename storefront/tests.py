@@ -22,6 +22,7 @@ from .models import (
     OnlineOrderItem,
     StoreProfile,
 )
+from .templatetags.storefront_extras import clean_title
 from .messaging import (
     SailUpError,
     notify_contact,
@@ -48,10 +49,10 @@ class StorefrontTestCase(TestCase):
             currency="GHS",
             phone="0302000000",
             email="hello@example.com",
-            address="12 Studio Road, Accra",
+            address="12 Studio Road, Northern",
         )
         self.branch = Branch.objects.create(
-            organization=self.organization, name="Accra Studio", code="ACC-01"
+            organization=self.organization, name="Northern Studio", code="NOR-01"
         )
         self.category = Category.objects.create(
             organization=self.organization, name="Papers"
@@ -214,8 +215,8 @@ class SoftwareAndHardwareCatalogTests(StorefrontTestCase):
 
         response = self.client.get(reverse("storefront:shop"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, software.name)
-        self.assertContains(response, laptop.name)
+        self.assertContains(response, clean_title(software.name))
+        self.assertContains(response, clean_title(laptop.name))
 
     def test_quote_only_software_service_renders_quote_flow(self):
         software = self._make_software_service()
@@ -346,7 +347,7 @@ class DemoCheckoutTests(StorefrontTestCase):
             self.checkout_payload(
                 delivery_method="DELIVERY",
                 address="1 High Street",
-                city="Accra",
+                city="Northern",
             ),
         )
         self.assertEqual(response.status_code, 302)
@@ -905,9 +906,10 @@ class ContactAndNewsletterTests(StorefrontTestCase):
     def test_contact_page_lists_subject_suggestions(self):
         response = self.client.get(reverse("storefront:contact"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Custom software project")
-        self.assertContains(response, "Business software / system")
-        self.assertContains(response, "Laptop &amp; computer enquiry")
+        self.assertContains(response, "Software development project")
+        self.assertContains(response, "CCTV installation or support")
+        self.assertContains(response, "T-shirt printing / branded items")
+        self.assertContains(response, "Laptop, gadget or accessory enquiry")
 
     def test_newsletter_subscribes_once(self):
         response = self.client.post(

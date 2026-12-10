@@ -121,7 +121,7 @@ class Migration(migrations.Migration):
                 ('hero_subtitle', models.TextField(blank=True, default='From everyday print to show-stopping brand experiences   we turn your ideas into things people can hold, share and remember.')),
                 ('hero_image', models.ImageField(blank=True, help_text='Optional hero image. Leave blank for the built-in print collage.', upload_to='storefront/hero/')),
                 ('about_title', models.CharField(blank=True, default='We make print feel personal.', max_length=200)),
-                ('about_lead', models.TextField(blank=True, default='We are a full-service print studio helping businesses show up beautifully   online and in the real world.')),
+                ('about_lead', models.TextField(blank=True, default='We are a full-service print studio helping businesses show up beautifully online and in the real world.')),
                 ('about_body', models.TextField(blank=True, default='What started as a small print shop has grown into a team of designers, press operators and finishing specialists who care about the details.\n\nWe combine modern equipment with a hands-on approach: you talk to the people doing the work, and we keep you updated from first proof to final delivery. Whether you need fifty business cards or a full brand rollout, every job gets the same care.')),
                 ('mission', models.TextField(blank=True, default='To make great print accessible to every business   with honest pricing, thoughtful design and reliable delivery.')),
                 ('vision', models.TextField(blank=True, default='To be the print partner growing brands in Ghana trust first, because our work speaks before we do.')),

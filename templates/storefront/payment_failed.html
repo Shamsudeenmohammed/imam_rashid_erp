@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}Payment didn't complete   {{ order.reference }}{% endblock %}
+{% block title %}Payment did not complete &middot; {{ order.reference }}{% endblock %}
 
 {% block content %}
 <section class="failure-hero">
@@ -9,7 +9,7 @@
     <span class="failure-icon" aria-hidden="true"><i class="bi bi-exclamation-triangle-fill"></i></span>
     <span class="eyebrow">Payment not completed</span>
     <h1>That payment didn't go through.</h1>
-    <p>Your order is saved and nothing has been lost. You can try the payment again, or contact the studio if you need a hand.</p>
+    <p>Your order is saved and nothing has been lost. You can try the payment again, or contact our team if you need a hand.</p>
     {% if reason %}
       <div class="failure-reason">
         <i class="bi bi-info-circle-fill"></i>
@@ -20,7 +20,7 @@
       <a href="{% url 'storefront:payment' order.reference %}" class="btn btn-accent btn-lg">
         Try payment again <i class="bi bi-arrow-right"></i>
       </a>
-      <a href="{% url 'storefront:contact' %}?subject=Payment%20help%20for%20{{ order.reference|urlencode }}" class="btn btn-outline btn-lg">Contact the studio</a>
+      <a href="{% url 'storefront:contact' %}?subject=Payment%20help%20for%20{{ order.reference|urlencode }}" class="btn btn-outline btn-lg">Contact our team</a>
     </div>
     <p class="failure-reference">Order reference <strong>{{ order.reference }}</strong></p>
   </div>
@@ -81,7 +81,7 @@
         <span class="order-help-icon"><i class="bi bi-chat-heart"></i></span>
         <h3>Need a hand?</h3>
         <p>Send us your order reference and we'll help you finish the payment or check its status.</p>
-        <a href="{% url 'storefront:contact' %}?subject=Payment%20help%20for%20{{ order.reference|urlencode }}" class="btn btn-ink btn-block">Contact the studio</a>
+        <a href="{% url 'storefront:contact' %}?subject=Payment%20help%20for%20{{ order.reference|urlencode }}" class="btn btn-ink btn-block">Contact our team</a>
         {% if store_profile.whatsapp_url %}
           <a href="{{ store_profile.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-block"><i class="bi bi-whatsapp"></i> WhatsApp us</a>
         {% endif %}

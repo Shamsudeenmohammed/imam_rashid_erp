@@ -14,8 +14,31 @@ class User(BaseModel, AbstractUser):
     keep working, while adding ERP-specific contact and organization info.
     """
 
+    class AccountType(models.TextChoices):
+        STAFF = "STAFF", "Staff"
+        CUSTOMER = "CUSTOMER", "Customer"
+
+    account_type = models.CharField(
+        max_length=10,
+        choices=AccountType.choices,
+        default=AccountType.STAFF,
+        help_text=(
+            "Customers can order from the storefront and see their own "
+            "orders. Staff accounts are for running the business."
+        ),
+    )
     phone = models.CharField("phone number", max_length=30, blank=True)
     job_title = models.CharField(max_length=150, blank=True)
+    default_address = models.TextField(
+        "default delivery address",
+        blank=True,
+        help_text="Used to prefill checkout. Never required.",
+    )
+    default_city = models.CharField(max_length=100, blank=True)
+    marketing_opt_in = models.BooleanField(
+        default=False,
+        help_text="Customer agreed to receive occasional useful updates.",
+    )
     organization = models.ForeignKey(
         "organizations.Organization",
         on_delete=models.SET_NULL,
@@ -61,6 +84,11 @@ class User(BaseModel, AbstractUser):
     def display_name(self):
         full = self.get_full_name()
         return full or self.get_username()
+
+    @property
+    def is_customer(self):
+        """True for shopper accounts rather than business staff."""
+        return self.account_type == self.AccountType.CUSTOMER
 
     @property
     def active_roles(self):

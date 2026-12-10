@@ -90,15 +90,16 @@ class OnlineOrderItemInline(admin.TabularInline):
 @admin.register(OnlineOrder)
 class OnlineOrderAdmin(admin.ModelAdmin):
     list_display = (
-        "reference", "customer_name", "total", "status",
+        "reference", "customer_name", "customer", "total", "status",
         "fulfilment_status", "delivery_method", "created_at",
     )
     list_filter = (
         "status", "fulfilment_status", "delivery_method", "created_at",
     )
+    list_select_related = ("customer",)
     search_fields = (
         "reference", "customer_name", "email", "phone",
-        "paystack_reference", "invoice__number",
+        "paystack_reference", "invoice__number", "customer__email",
     )
     date_hierarchy = "created_at"
     inlines = [OnlineOrderItemInline]
@@ -121,8 +122,8 @@ class OnlineOrderAdmin(admin.ModelAdmin):
             "Customer",
             {
                 "fields": (
-                    "customer_name", "email", "phone", "delivery_method",
-                    "address", "city", "notes",
+                    "customer", "customer_name", "email", "phone",
+                    "delivery_method", "address", "city", "notes",
                 )
             },
         ),

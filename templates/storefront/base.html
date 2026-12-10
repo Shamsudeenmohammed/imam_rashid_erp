@@ -3,35 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#121a26">
+  <meta name="theme-color" content="#f7f3ea">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <script>document.documentElement.classList.add("js");</script>
-  <title>{% block title %}{{ store_profile.display_brand }}   {{ store_profile.tagline }}{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}{{ store_profile.hero_subtitle|default:store_profile.about_lead|striptags|truncatechars:160 }}{% endblock %}">
+  <title>{% block title %}{{ store_profile.display_brand }} &middot; {{ store_profile.tagline }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ store_profile.hero_subtitle|default:store_profile.about_lead|striptags|clean_copy|truncatechars:160 }}{% endblock %}">
   <meta property="og:title" content="{% block og_title %}{{ store_profile.display_brand }}{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}{{ store_profile.hero_subtitle|default:store_profile.about_lead|striptags|truncatechars:160 }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ store_profile.hero_subtitle|default:store_profile.about_lead|striptags|clean_copy|truncatechars:160 }}{% endblock %}">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="{% static 'storefront/img/favicon.svg' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/font/bootstrap-icons.min.css' %}">
   <link rel="stylesheet" href="{% static 'storefront/css/store.css' %}">
+  <link rel="stylesheet" href="{% static 'storefront/css/store-refresh.css' %}">
   {% block extra_css %}{% endblock %}
 </head>
 <body class="store-body {% block body_class %}{% endblock %}" data-currency="{{ store_currency }}">
 <a class="skip-link" href="#main">Skip to content</a>
 
-{% if store_profile.announcement %}
+{% if store_profile.announcement or store_profile.free_delivery_threshold %}
 <div class="announcement-bar">
   <div class="container announcement-inner">
-    <span class="announcement-item">
-      <i class="bi bi-stars"></i>
-      {{ store_profile.announcement }}
-    </span>
-    <span class="announcement-item announcement-help">
-      <i class="bi bi-shield-check"></i>
-      Secure checkout with Paystack
+    {% if store_profile.announcement %}
+      <span class="announcement-item announcement-lead">
+        <i class="bi bi-stars" aria-hidden="true"></i>
+        {{ store_profile.announcement }}
+      </span>
+    {% endif %}
+    <span class="announcement-meta">
+      {% if store_profile.free_delivery_threshold %}
+        <span class="announcement-item">
+          <i class="bi bi-truck" aria-hidden="true"></i>
+          Free delivery over {{ store_profile.free_delivery_threshold|money:store_currency }}
+        </span>
+        <span class="announcement-divider" aria-hidden="true"></span>
+      {% endif %}
+      <span class="announcement-item">
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
+        Secure Paystack checkout
+      </span>
       {% if store_profile.display_phone %}
         <span class="announcement-divider" aria-hidden="true"></span>
-        <a href="tel:{{ store_profile.display_phone }}">{{ store_profile.display_phone }}</a>
+        <a class="announcement-phone" href="tel:{{ store_profile.display_phone }}">
+          <i class="bi bi-telephone" aria-hidden="true"></i>
+          {{ store_profile.display_phone }}
+        </a>
       {% endif %}
     </span>
   </div>
@@ -44,7 +59,7 @@
       {% if store_profile.organization.logo %}
         <img class="brand-logo" src="{{ store_profile.organization.logo.url }}" alt="{{ store_profile.display_brand }} logo">
       {% else %}
-        <span class="brand-mark" aria-hidden="true"><i class="bi bi-printer-fill"></i></span>
+        <span class="brand-mark" aria-hidden="true"><i class="bi bi-cpu-fill"></i></span>
       {% endif %}
       <span class="brand-text">
         <strong>{{ store_profile.display_brand }}</strong>
@@ -53,22 +68,69 @@
     </a>
 
     <nav class="site-nav" id="mainNav" aria-label="Main navigation">
+      <div class="nav-drawer-head">
+        <span class="nav-drawer-title">Menu</span>
+        <button class="nav-close" type="button" data-menu-close aria-label="Close menu">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
       <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'storefront:home' %}">Home</a>
       <a class="nav-link {% if request.resolver_match.url_name == 'shop' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}" href="{% url 'storefront:shop' %}">Products</a>
       <a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'storefront:about' %}">About</a>
       <a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'storefront:contact' %}">Contact</a>
-      <a class="nav-link nav-mobile-only" href="{% url 'storefront:order_track' %}">Track order</a>
-      {% if user.is_authenticated and user.is_staff %}
-        <a class="nav-link nav-mobile-only" href="{% url 'accounts:dashboard' %}">ERP dashboard</a>
-      {% endif %}
-      {% if user.is_authenticated and user.is_active and user.is_staff %}
-        <a class="nav-link nav-mobile-only" href="{% url 'admin:index' %}">Django admin</a>
-      {% endif %}
+      <a class="nav-link {% if request.resolver_match.url_name == 'order_track' or request.resolver_match.url_name == 'order_detail' %}active{% endif %}" href="{% url 'storefront:order_track' %}">Track order</a>
+
+      <div class="nav-drawer-foot">
+        <a class="btn btn-accent btn-block" href="{% url 'storefront:contact' %}?subject=Custom%20project">Start a project <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        {% if user.is_authenticated %}
+          <a class="nav-drawer-contact" href="{% url 'storefront:account_home' %}"><i class="bi bi-person-circle" aria-hidden="true"></i> My account</a>
+          <a class="nav-drawer-contact" href="{% url 'storefront:account_orders' %}"><i class="bi bi-box-seam" aria-hidden="true"></i> My orders</a>
+          <form method="post" action="{% url 'storefront:account_logout' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'storefront:home' %}">
+            <button type="submit" class="nav-drawer-contact nav-drawer-logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button>
+          </form>
+        {% else %}
+          <a class="nav-drawer-contact" href="{% url 'storefront:account_login' %}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign in</a>
+          <a class="nav-drawer-contact" href="{% url 'storefront:account_signup' %}"><i class="bi bi-person-plus" aria-hidden="true"></i> Create account</a>
+        {% endif %}
+        {% if store_profile.display_phone %}
+          <a class="nav-drawer-contact" href="tel:{{ store_profile.display_phone }}">
+            <i class="bi bi-telephone" aria-hidden="true"></i>{{ store_profile.display_phone }}
+          </a>
+        {% endif %}
+        {% if store_profile.display_email %}
+          <a class="nav-drawer-contact" href="mailto:{{ store_profile.display_email }}">
+            <i class="bi bi-envelope" aria-hidden="true"></i>{{ store_profile.display_email }}
+          </a>
+        {% endif %}
+        {% if user.is_authenticated and user.is_active %}
+          <div class="nav-staff-links">
+            {% if user.is_staff %}
+              <a href="{% url 'accounts:dashboard' %}">ERP dashboard</a>
+              <a href="{% url 'admin:index' %}">Django admin</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
     </nav>
 
     <div class="header-actions">
+      <a class="header-quote" href="{% url 'storefront:contact' %}?subject=Custom%20project">Get a quote</a>
+      {% if user.is_authenticated %}
+        <a class="header-account" href="{% url 'storefront:account_home' %}" aria-label="My account">
+          <i class="bi bi-person-circle" aria-hidden="true"></i>
+          <span>{{ user.display_name|truncatechars:14 }}</span>
+        </a>
+      {% else %}
+        <a class="header-account" href="{% url 'storefront:account_login' %}" aria-label="Sign in">
+          <i class="bi bi-person" aria-hidden="true"></i>
+          <span>Sign in</span>
+        </a>
+      {% endif %}
       <button class="icon-btn" type="button" data-search-toggle aria-label="Search products" aria-expanded="false" aria-controls="headerSearch">
-        <i class="bi bi-search"></i>
+        <i class="bi bi-search" aria-hidden="true"></i>
       </button>
       {% if user.is_authenticated and user.is_staff %}
         <a class="header-staff-link" href="{% url 'accounts:dashboard' %}">Dashboard</a>
@@ -77,8 +139,8 @@
         <a class="header-staff-link" href="{% url 'admin:index' %}">Backend</a>
       {% endif %}
       <a class="cart-button" href="{% url 'storefront:cart' %}" aria-label="Open cart, {{ store_cart_count }} item{{ store_cart_count|pluralize }}">
-        <i class="bi bi-bag"></i>
-        <span class="cart-count {% if not store_cart_count %}is-empty{% endif %}" data-cart-count>{{ store_cart_count }}</span>
+        <i class="bi bi-bag" aria-hidden="true"></i>
+        <span class="cart-count {% if not store_cart_count %}is-empty{% endif %}" data-cart-count aria-live="polite">{{ store_cart_count }}</span>
       </a>
       <button class="menu-toggle" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
         <span></span><span></span><span></span>
@@ -91,9 +153,9 @@
       <form method="get" action="{% url 'storefront:shop' %}" class="header-search-form" role="search">
         <i class="bi bi-search" aria-hidden="true"></i>
         <label class="visually-hidden" for="headerSearchInput">Search products</label>
-        <input id="headerSearchInput" type="search" name="q" placeholder="Search products, categories, services…" autocomplete="off">
+        <input id="headerSearchInput" type="search" name="q" placeholder="Search products, categories or services" autocomplete="off">
         <button type="submit" class="btn btn-ink">Search</button>
-        <button type="button" class="search-close" data-search-close aria-label="Close search"><i class="bi bi-x-lg"></i></button>
+        <button type="button" class="search-close" data-search-close aria-label="Close search"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
       </form>
     </div>
   </div>
@@ -105,7 +167,7 @@
     <div class="flash flash-{{ message.tags|default:'info' }}" role="status">
       <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'error' or message.tags == 'warning' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %}" aria-hidden="true"></i>
       <span>{{ message }}</span>
-      <button type="button" class="flash-close" aria-label="Dismiss message"><i class="bi bi-x-lg"></i></button>
+      <button type="button" class="flash-close" aria-label="Dismiss message"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
     </div>
   {% endfor %}
 </div>
@@ -122,19 +184,19 @@
         {% if store_profile.organization.logo %}
           <img class="brand-logo" src="{{ store_profile.organization.logo.url }}" alt="{{ store_profile.display_brand }} logo">
         {% else %}
-          <span class="brand-mark" aria-hidden="true"><i class="bi bi-printer-fill"></i></span>
+          <span class="brand-mark" aria-hidden="true"><i class="bi bi-cpu-fill"></i></span>
         {% endif %}
         <span class="brand-text">
           <strong>{{ store_profile.display_brand }}</strong>
           <small>{{ store_profile.tagline }}</small>
         </span>
       </a>
-      <p>{{ store_profile.hero_subtitle|default:"Thoughtful print, branding and packaging for businesses that care about the details."|truncatechars:180 }}</p>
+      <p>Software development, CCTV installation, custom T-shirt printing and IT gadget sales. One team for the technology your business needs, based in Northern, serving clients nationwide.</p>
       {% if store_profile.social_links %}
         <div class="social-links">
           {% for label, url, icon in store_profile.social_links %}
             {% if url %}
-              <a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ label }}"><i class="bi {{ icon }}"></i></a>
+              <a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ label }}"><i class="bi {{ icon }}" aria-hidden="true"></i></a>
             {% endif %}
           {% endfor %}
         </div>
@@ -154,7 +216,13 @@
       <h3>Company</h3>
       <a href="{% url 'storefront:about' %}">About us</a>
       <a href="{% url 'storefront:contact' %}">Contact</a>
-      <a href="{% url 'storefront:contact' %}?subject=Custom%20print%20project">Custom projects</a>
+      <a href="{% url 'storefront:contact' %}?subject=Custom%20project">Custom projects</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'storefront:account_home' %}">My account</a>
+      {% else %}
+        <a href="{% url 'storefront:account_login' %}">Customer sign in</a>
+        <a href="{% url 'storefront:account_signup' %}">Create account</a>
+      {% endif %}
       {% if user.is_authenticated and user.is_staff %}
         <a href="{% url 'accounts:dashboard' %}">ERP dashboard</a>
       {% else %}
@@ -166,39 +234,42 @@
       <h3>Visit</h3>
       {% if store_profile.display_address %}
         <a href="{{ store_profile.maps_url }}" target="_blank" rel="noopener" class="footer-address">
-          <i class="bi bi-geo-alt"></i><span>{{ store_profile.display_address|linebreaksbr }}</span>
+          <i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ store_profile.display_address|linebreaksbr }}</span>
         </a>
       {% endif %}
       {% if store_profile.display_phone %}
-        <a href="tel:{{ store_profile.display_phone }}"><i class="bi bi-telephone"></i>{{ store_profile.display_phone }}</a>
+        <a href="tel:{{ store_profile.display_phone }}"><i class="bi bi-telephone" aria-hidden="true"></i>{{ store_profile.display_phone }}</a>
       {% endif %}
       {% if store_profile.display_email %}
-        <a href="mailto:{{ store_profile.display_email }}"><i class="bi bi-envelope"></i>{{ store_profile.display_email }}</a>
+        <a href="mailto:{{ store_profile.display_email }}"><i class="bi bi-envelope" aria-hidden="true"></i>{{ store_profile.display_email }}</a>
       {% endif %}
       {% if store_profile.business_hours %}
-        <p class="footer-hours">{{ store_profile.business_hours|linebreaksbr }}</p>
+        <p class="footer-hours"><i class="bi bi-clock" aria-hidden="true"></i>{{ store_profile.business_hours|clean_copy|linebreaksbr }}</p>
       {% endif %}
     </div>
   </div>
 
   <div class="container footer-newsletter">
-    <div>
-      <h3>Fresh ideas, occasionally.</h3>
-      <p>New products, print inspiration and studio news. No noise.</p>
+    <div class="footer-newsletter-copy">
+      <h3>Useful updates, once a month.</h3>
+      <p>New services, practical IT tips and company news. No noise.</p>
     </div>
-    <form method="post" action="{% url 'storefront:newsletter_subscribe' %}" class="newsletter-form">
+    <form method="post" action="{% url 'storefront:newsletter_subscribe' %}" class="newsletter-form" data-newsletter-form>
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
       <label class="visually-hidden" for="newsletterEmail">Email address</label>
       <input id="newsletterEmail" type="email" name="email" required placeholder="you@example.com" autocomplete="email" class="store-input newsletter-input">
-      <button type="submit" class="btn btn-accent">Join the list <i class="bi bi-arrow-right"></i></button>
+      <button type="submit" class="btn btn-accent">
+        <span class="btn-label">Join the list <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+        <span class="btn-loading"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Joining</span>
+      </button>
     </form>
   </div>
 
   <div class="container footer-bottom">
-    <p>&copy; {% now "Y" %} {{ store_profile.display_brand }}. All rights reserved.</p>
+    <p>&copy; {% now "Y" %} {{ store_profile.display_brand }}. All rights reserved. Crafted in Northern, Ghana.</p>
     <div class="payment-badges" aria-label="Accepted payment methods">
-      <span class="payment-badge paystack"><i class="bi bi-shield-lock-fill"></i> Paystack</span>
+      <span class="payment-badge paystack"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Paystack</span>
       <span class="payment-badge">Visa</span>
       <span class="payment-badge">Mastercard</span>
       <span class="payment-badge">MTN MoMo</span>
@@ -208,9 +279,14 @@
   </div>
 </footer>
 
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top">
+  <i class="bi bi-arrow-up" aria-hidden="true"></i>
+</button>
+
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
 
 <script src="{% static 'storefront/js/store.js' %}" defer></script>
+<script src="{% static 'storefront/js/store-refresh.js' %}" defer></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

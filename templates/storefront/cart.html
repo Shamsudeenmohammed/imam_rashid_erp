@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}Your cart   {{ store_profile.display_brand }}{% endblock %}
+{% block title %}Your cart &middot; {{ store_profile.display_brand }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero-small">
@@ -13,7 +13,7 @@
     </nav>
     <span class="eyebrow">Almost yours</span>
     <h1>Your cart</h1>
-    <p>{% if lines %}{{ cart.total_quantity }} item{{ cart.total_quantity|pluralize }} ready for checkout.{% else %}Nothing here yet   let's fix that.{% endif %}</p>
+    <p>{% if lines %}{{ cart.total_quantity }} item{{ cart.total_quantity|pluralize }} ready for checkout.{% else %}Nothing here yet. Let's fix that.{% endif %}</p>
   </div>
 </section>
 
@@ -23,16 +23,16 @@
       <div class="cart-layout">
         <div class="cart-lines">
           <div class="cart-lines-head">
-            <span>Product</span>
+            <span>Item</span>
             <span>Quantity</span>
             <span>Total</span>
           </div>
 
           {% for line in lines %}
             <div class="cart-line" data-cart-line="{{ line.product.pk }}">
-              <a class="cart-line-media" href="{{ line.product.get_absolute_url }}" aria-label="View {{ line.product.name }}">
+              <a class="cart-line-media" href="{{ line.product.get_absolute_url }}" aria-label="View {{ line.product.name|clean_title }}">
                 {% if line.product.storefront_image %}
-                  <img src="{{ line.product.storefront_image.url }}" alt="{{ line.product.name }}">
+                  <img src="{{ line.product.storefront_image.url }}" alt="{{ line.product.name|clean_title }}">
                 {% else %}
                   <span class="product-placeholder product-placeholder-small">
                     <span class="placeholder-grid" aria-hidden="true"></span>
@@ -42,9 +42,9 @@
               </a>
 
               <div class="cart-line-info">
-                <span class="product-category">{{ line.product.category.name|default:"Print studio" }}</span>
-                <h3><a href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a></h3>
-                <p class="cart-line-unit">{{ line.unit_price|money:store_currency }} <span>/ {{ line.product.unit }}</span></p>
+                <span class="product-category">{{ line.product.category.name|default:"Digital & IT services" }}</span>
+                <h3><a href="{{ line.product.get_absolute_url }}">{{ line.product.name|clean_title }}</a></h3>
+                <p class="cart-line-unit">{{ line.unit_price|money:store_currency }} <span>/ {{ line.product.unit|unit_label }}</span></p>
 
                 <form method="post" action="{% url 'storefront:cart_remove' %}" data-remove-item>
                   {% csrf_token %}
@@ -58,10 +58,10 @@
                   {% csrf_token %}
                   <input type="hidden" name="product_id" value="{{ line.product.pk }}">
                   <div class="qty-stepper qty-stepper-small" data-qty-stepper>
-                    <button type="submit" name="delta" value="-1" class="qty-btn" aria-label="Decrease {{ line.product.name }} quantity">−</button>
-                    <label class="visually-hidden" for="qty{{ line.product.pk }}">Quantity for {{ line.product.name }}</label>
+                    <button type="submit" name="delta" value="-1" class="qty-btn" aria-label="Decrease {{ line.product.name|clean_title }} quantity">−</button>
+                    <label class="visually-hidden" for="qty{{ line.product.pk }}">Quantity for {{ line.product.name|clean_title }}</label>
                     <input id="qty{{ line.product.pk }}" type="number" name="quantity" value="{{ line.quantity }}" min="1" max="99" inputmode="numeric" data-qty-input>
-                    <button type="submit" name="delta" value="1" class="qty-btn" aria-label="Increase {{ line.product.name }} quantity">+</button>
+                    <button type="submit" name="delta" value="1" class="qty-btn" aria-label="Increase {{ line.product.name|clean_title }} quantity">+</button>
                   </div>
                   <noscript><button type="submit" class="qty-update-btn">Update</button></noscript>
                 </form>
@@ -123,7 +123,7 @@
       <div class="empty-state empty-state-cart">
         <span class="empty-icon"><i class="bi bi-bag"></i></span>
         <h2>Your cart is feeling light</h2>
-        <p>Browse the studio and add a few things. Your future self will thank you.</p>
+        <p>Browse the store and add a few things. Your future self will thank you.</p>
         <a href="{% url 'storefront:shop' %}" class="btn btn-accent btn-lg">Start shopping <i class="bi bi-arrow-right"></i></a>
       </div>
     {% endif %}

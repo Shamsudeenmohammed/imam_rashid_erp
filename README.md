@@ -34,10 +34,15 @@ The public storefront is served from `/`. The ERP dashboard is served from `/das
   software / system build, laptop & computer enquiry, general question), contact cards, quick
   answers, newsletter aside.
 - **Cart**   session-backed cart with quantity updates, totals and free-delivery progress.
-- **Checkout**   contact + delivery details, summary, Paystack integration.
+- **Checkout**   contact + delivery details, summary, Paystack integration. Guest checkout
+  stays available; signed-in customers can reuse saved details.
 - **Payment**   Paystack redirect checkout or clearly labelled local demo payment.
 - **Order tracking/receipt**   lookup by order reference and paid-order receipt with timeline,
   invoice details and ERP links.
+- **Customer accounts**   customer registration and sign in; order history and receipts;
+  payment and delivery status; saved name, phone and delivery details; profile and password
+  management; optional marketing preference; and safe linking of past guest orders by
+  matching account email plus order reference.
 
 ### Storefront data
 
@@ -57,13 +62,21 @@ The public storefront is served from `/`. The ERP dashboard is served from `/das
 
 ## Checkout and payments
 
-Checkout creates a guest `storefront.OnlineOrder` and clears the session cart. On successful
-payment, the order is marked paid and posted into the ERP:
+Checkout creates a `storefront.OnlineOrder`   guest or linked to a customer account when
+signed in   and clears the session cart. On successful payment, the order is marked paid and
+posted into the ERP:
 
 - partner/customer
 - sales order
 - invoice
 - payment
+
+Customer registration and account pages live under `/account/` (`/account/signup/`,
+`/account/login/`, `/account/`, `/account/orders/`, `/account/profile/`,
+`/account/password/`). Registered customers only see orders linked to their own account;
+guest orders remain trackable by reference and can be linked only when both the account
+email and order reference match. Existing staff authentication remains separate at
+`/accounts/login/`.
 
 If automatic stock allocation is unavailable (for example, before a warehouse exists), the paid
 invoice is still issued and the online order keeps an `erp_note` explaining that stock needs manual

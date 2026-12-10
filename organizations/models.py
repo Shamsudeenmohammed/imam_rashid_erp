@@ -90,7 +90,7 @@ class Branch(ProtectedDeleteMixin, BaseModel, ActiveModel):
         related_name="branches",
     )
     name = models.CharField(max_length=150)
-    code = models.CharField(max_length=20, help_text="Short unique code, e.g. ACC-01.")
+    code = models.CharField(max_length=20, help_text="Short unique code, e.g. NOR-01.")
     address = models.TextField(blank=True)
     phone = models.CharField(max_length=30, blank=True)
     manager = models.ForeignKey(

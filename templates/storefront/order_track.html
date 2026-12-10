@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}Track your order   {{ store_profile.display_brand }}{% endblock %}
+{% block title %}Track your order &middot; {{ store_profile.display_brand }}{% endblock %}
 {% block meta_description %}Enter your order reference to see the latest status of your {{ store_profile.display_brand }} order.{% endblock %}
 
 {% block content %}
@@ -13,7 +13,7 @@
       <span>Track order</span>
     </nav>
     <span class="eyebrow">Order status</span>
-    <h1>Where's my print?</h1>
+    <h1>Where's my order?</h1>
     <p>Pop in your order reference and we'll show you exactly where things stand.</p>
   </div>
 </section>
@@ -44,7 +44,7 @@
         </div>
         <div class="track-tip">
           <span><i class="bi bi-clock-history"></i></span>
-          <div><strong>Give it a moment</strong><small>Status updates appear as soon as the studio starts work.</small></div>
+          <div><strong>Give it a moment</strong><small>Status updates appear as soon as our team starts work.</small></div>
         </div>
         <div class="track-tip">
           <span><i class="bi bi-chat-heart"></i></span>
@@ -58,7 +58,7 @@
         <span class="order-help-icon"><i class="bi bi-life-preserver"></i></span>
         <h3>Lost your reference?</h3>
         <p>No problem. Tell us the name, email or phone number you used and we'll find the order.</p>
-        <a href="{% url 'storefront:contact' %}?subject=Help%20finding%20my%20order" class="btn btn-ink btn-block">Contact the studio</a>
+        <a href="{% url 'storefront:contact' %}?subject=Help%20finding%20my%20order" class="btn btn-ink btn-block">Contact our team</a>
         {% if store_profile.whatsapp_url %}
           <a href="{{ store_profile.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-block"><i class="bi bi-whatsapp"></i> WhatsApp us</a>
         {% endif %}
@@ -67,10 +67,10 @@
       <div class="order-help-card track-steps-card">
         <h3>What the statuses mean</h3>
         <ol class="track-steps">
-          <li><span>1</span><div><strong>Awaiting payment</strong><small>Your order is saved. Complete payment to start production.</small></div></li>
-          <li><span>2</span><div><strong>Paid</strong><small>Payment received   your order has joined the studio queue.</small></div></li>
-          <li><span>3</span><div><strong>In production</strong><small>We're printing, finishing and checking your order.</small></div></li>
-          <li><span>4</span><div><strong>Ready / completed</strong><small>Pick it up or look out for delivery.</small></div></li>
+          <li><span>1</span><div><strong>Awaiting payment</strong><small>Your order is saved. Complete payment to start processing.</small></div></li>
+          <li><span>2</span><div><strong>Paid</strong><small>Payment received. Your order has joined our queue.</small></div></li>
+          <li><span>3</span><div><strong>In progress</strong><small>We are preparing, checking and getting your order ready.</small></div></li>
+          <li><span>4</span><div><strong>Ready / completed</strong><small>Pick it up, look out for delivery or arrange installation.</small></div></li>
         </ol>
       </div>
 

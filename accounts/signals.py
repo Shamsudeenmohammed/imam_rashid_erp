@@ -9,6 +9,8 @@ __all__ = []
 
 @receiver(user_logged_in)
 def _audit_login(sender, request, user, **kwargs):
+    if getattr(user, "is_customer", False):
+        return  # shopper accounts are not ERP activity
     org = getattr(user, "organization", None)
     branch = user.primary_branch.branch if getattr(user, "primary_branch", None) else None
     AuditLog.objects.create(
@@ -28,6 +30,8 @@ def _audit_login(sender, request, user, **kwargs):
 def _audit_logout(sender, request, user, **kwargs):
     if user is None:
         return
+    if getattr(user, "is_customer", False):
+        return  # shopper accounts are not ERP activity
     org = getattr(user, "organization", None)
     branch = user.primary_branch.branch if getattr(user, "primary_branch", None) else None
     AuditLog.objects.create(

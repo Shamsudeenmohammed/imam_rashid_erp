@@ -1,11 +1,12 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}About {{ store_profile.display_brand }}   {{ store_profile.tagline }}{% endblock %}
-{% block meta_description %}{{ store_profile.about_lead|striptags|truncatechars:160 }}{% endblock %}
+{% block title %}About {{ store_profile.display_brand }} &middot; Our story{% endblock %}
+{% block meta_description %}{{ store_profile.about_lead|striptags|clean_copy|truncatechars:160 }}{% endblock %}
 
 {% block content %}
-<section class="page-hero about-hero">
+<section class="sf-page-hero">
+  <div class="sf-page-hero-wash" aria-hidden="true"></div>
   <div class="container">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="{% url 'storefront:home' %}">Home</a>
@@ -13,24 +14,22 @@
       <span>About</span>
     </nav>
 
-    <div class="page-hero-grid about-hero-grid">
-      <div>
-        <span class="eyebrow">Our story</span>
+    <div class="sf-page-hero-grid sf-about-hero-grid">
+      <div class="sf-page-hero-copy">
+        <span class="sf-eyebrow">Our story</span>
         <h1>{{ store_profile.about_title }}</h1>
-        <p class="page-hero-lead">{{ store_profile.about_lead }}</p>
-        <div class="hero-actions">
-          <a href="{% url 'storefront:shop' %}" class="btn btn-accent btn-lg">
-            Shop the studio <i class="bi bi-arrow-right"></i>
-          </a>
+        <p class="sf-page-lead">{{ store_profile.about_lead|clean_copy }}</p>
+        <div class="sf-page-actions">
+          <a href="{% url 'storefront:shop' %}" class="btn btn-accent btn-lg">Explore our services <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
           <a href="{% url 'storefront:contact' %}" class="btn btn-outline btn-lg">Say hello</a>
         </div>
       </div>
 
-      <aside class="about-hero-card" aria-label="Studio at a glance">
-        <span class="about-hero-pattern" aria-hidden="true"></span>
-        <span class="about-hero-mark"><i class="bi bi-printer-fill"></i></span>
-        <p class="about-hero-quote">“{{ store_profile.tagline }}   made with care in Accra.”</p>
-        <div class="about-hero-stats">
+      <aside class="sf-about-card" aria-label="Company at a glance">
+        <span class="sf-about-card-pattern" aria-hidden="true"></span>
+        <span class="sf-about-card-mark"><i class="bi bi-cpu-fill" aria-hidden="true"></i></span>
+        <p class="sf-about-quote">“{{ store_profile.tagline }}, delivered with care in Northern.”</p>
+        <div class="sf-about-stats">
           <div><strong>{{ store_profile.years_experience }}+</strong><span>Years</span></div>
           <div><strong>{{ store_profile.projects_delivered }}+</strong><span>Projects</span></div>
           <div><strong>{{ store_profile.happy_clients }}+</strong><span>Clients</span></div>
@@ -40,141 +39,174 @@
   </div>
 </section>
 
-<section class="section">
-  <div class="container split-section">
-    <div class="split-art reveal">
-      {% if store_profile.about_image %}
-        <img src="{{ store_profile.about_image.url }}" alt="Inside {{ store_profile.display_brand }}" class="split-image">
-      {% else %}
-        <div class="studio-card studio-card-large">
-          <span class="studio-card-pattern" aria-hidden="true"></span>
-          <span class="studio-mark"><i class="bi bi-printer-fill"></i></span>
-          <blockquote>“Good print doesn't just look nice. It makes people pick it up, keep it and remember who made it.”</blockquote>
-          <span class="studio-sign">  The {{ store_profile.display_brand }} team</span>
+<section class="sf-section">
+  <div class="container">
+    <div class="sf-story sf-story-reverse">
+      <div class="sf-story-art">
+        {% if store_profile.about_image %}
+          <img src="{{ store_profile.about_image.url }}" alt="Inside the {{ store_profile.display_brand }} office" class="sf-story-image">
+        {% else %}
+          <div class="sf-story-quote sf-story-quote-large">
+            <span class="sf-story-quote-icon"><i class="bi bi-quote" aria-hidden="true"></i></span>
+            <blockquote>Good technology should be practical, secure and supported long after installation. That is how we measure our work.</blockquote>
+            <span class="sf-story-sign">The {{ store_profile.display_brand }} team</span>
+            <span class="sf-story-pattern" aria-hidden="true"></span>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="sf-story-copy">
+        <span class="sf-eyebrow">Who we are</span>
+        <h2>People who care about the details.</h2>
+        <div class="sf-about-body">{{ store_profile.about_body|clean_copy|linebreaks }}</div>
+        <div class="sf-signature">
+          <span class="sf-signature-mark" aria-hidden="true"><i class="bi bi-vector-pen"></i></span>
+          <span>
+            <strong>{{ store_profile.display_brand }}</strong>
+            <small>{{ store_profile.display_address|default:"Northern, Ghana" }}</small>
+          </span>
         </div>
-      {% endif %}
-    </div>
-
-    <div class="split-copy">
-      <span class="eyebrow">Inside the studio</span>
-      <h2>People who care about the details.</h2>
-      <div class="about-body">{{ store_profile.about_body|linebreaks }}</div>
-      <div class="about-signature">
-        <span class="about-signature-mark" aria-hidden="true"><i class="bi bi-vector-pen"></i></span>
-        <span><strong>{{ store_profile.display_brand }}</strong><small>{{ store_profile.display_address|default:"Accra, Ghana" }}</small></span>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section section-tint">
+<section class="sf-section sf-section-soft">
   <div class="container">
-    <div class="section-heading centered">
+    <div class="sf-section-head sf-section-head-centered">
       <div>
-        <span class="eyebrow">What drives us</span>
+        <span class="sf-eyebrow">What drives us</span>
         <h2>Mission, vision and the way we work</h2>
+        <p>We want buying software, security, printing or IT equipment to feel straightforward, personal and worth recommending.</p>
       </div>
     </div>
 
-    <div class="mission-grid">
-      <article class="mission-card reveal">
-        <span class="mission-icon"><i class="bi bi-compass"></i></span>
-        <span class="eyebrow">Our mission</span>
-        <h3>Make great print accessible.</h3>
-        <p>{{ store_profile.mission }}</p>
+    <div class="sf-values-grid">
+      <article class="sf-value-card">
+        <span class="sf-value-icon"><i class="bi bi-compass" aria-hidden="true"></i></span>
+        <span class="sf-eyebrow">Our mission</span>
+        <h3>Make technology practical.</h3>
+        <p>{{ store_profile.mission|clean_copy }}</p>
       </article>
-      <article class="mission-card mission-card-accent reveal">
-        <span class="mission-icon"><i class="bi bi-eye"></i></span>
-        <span class="eyebrow">Our vision</span>
-        <h3>Be the print partner brands trust first.</h3>
-        <p>{{ store_profile.vision }}</p>
+      <article class="sf-value-card sf-value-card-dark">
+        <span class="sf-value-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+        <span class="sf-eyebrow sf-eyebrow-light">Our vision</span>
+        <h3>Be the partner brands trust first.</h3>
+        <p>{{ store_profile.vision|clean_copy }}</p>
       </article>
-    </div>
-
-    <div class="feature-grid feature-grid-three">
-      <div class="feature-card reveal">
-        <span class="feature-icon"><i class="bi bi-hand-thumbs-up"></i></span>
-        <h3>Honest pricing</h3>
-        <p>Clear quotes, no surprises. We explain the options so you can choose with confidence.</p>
-      </div>
-      <div class="feature-card reveal">
-        <span class="feature-icon"><i class="bi bi-rulers"></i></span>
-        <h3>Thoughtful design</h3>
-        <p>We sweat the margins, colour and finishing so the final piece feels considered.</p>
-      </div>
-      <div class="feature-card reveal">
-        <span class="feature-icon"><i class="bi bi-truck"></i></span>
-        <h3>Reliable delivery</h3>
-        <p>Pick up from the studio or let us deliver. We keep you posted from proof to doorstep.</p>
-      </div>
+      <article class="sf-value-card">
+        <span class="sf-value-icon"><i class="bi bi-hand-thumbs-up" aria-hidden="true"></i></span>
+        <span class="sf-eyebrow">Our promise</span>
+        <h3>Clear prices and honest advice.</h3>
+        <p>We explain the options, flag the trade-offs and recommend only what your business actually needs, whether that is software, cameras, printing or hardware.</p>
+      </article>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="sf-section">
   <div class="container">
-    <div class="section-heading">
+    <div class="sf-section-head">
       <div>
-        <span class="eyebrow">How it works</span>
-        <h2>From first idea to finished piece</h2>
+        <span class="sf-eyebrow">What we do</span>
+        <h2>Four services. One accountable team.</h2>
+        <p>Software, security, printing and IT hardware can all come from the same team. That makes handover simpler.</p>
       </div>
-      <a href="{% url 'storefront:contact' %}?subject=Custom%20print%20project" class="text-link">Start a project <i class="bi bi-arrow-up-right"></i></a>
+      <a href="{% url 'storefront:shop' %}" class="sf-link">See the store <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
     </div>
 
-    <div class="process-grid">
-      <article class="process-step reveal">
-        <span class="process-number">01</span>
-        <h3>Tell us what you need</h3>
-        <p>Share your idea, quantity, size and deadline. A photo or sketch is more than enough to start.</p>
+    <div class="sf-capability-grid">
+      <article class="sf-capability-card">
+        <span class="sf-capability-icon"><i class="bi bi-code-slash" aria-hidden="true"></i></span>
+        <h3>Software development</h3>
+        <p>Websites, mobile apps, dashboards and internal systems built around how your business actually works.</p>
       </article>
-      <article class="process-step reveal">
-        <span class="process-number">02</span>
-        <h3>We quote &amp; proof</h3>
-        <p>You get a clear price and a digital proof. Nothing goes to press until you're happy.</p>
+      <article class="sf-capability-card">
+        <span class="sf-capability-icon"><i class="bi bi-camera-video" aria-hidden="true"></i></span>
+        <h3>CCTV installation</h3>
+        <p>Site surveys, camera supply, professional installation, remote viewing and ongoing maintenance.</p>
       </article>
-      <article class="process-step reveal">
-        <span class="process-number">03</span>
-        <h3>We print &amp; finish</h3>
-        <p>Colour, stock and finishing are checked by hand. We treat every job like it has our name on it.</p>
+      <article class="sf-capability-card">
+        <span class="sf-capability-icon"><i class="bi bi-palette" aria-hidden="true"></i></span>
+        <h3>T-shirt printing</h3>
+        <p>Custom T-shirts, team uniforms and branded apparel for events, staff, churches and giveaways.</p>
       </article>
-      <article class="process-step reveal">
-        <span class="process-number">04</span>
-        <h3>Pick up or deliver</h3>
-        <p>Collect from the studio or choose delivery. We'll let you know the moment it's ready.</p>
+      <article class="sf-capability-card">
+        <span class="sf-capability-icon"><i class="bi bi-laptop" aria-hidden="true"></i></span>
+        <h3>IT gadgets</h3>
+        <p>Laptops, monitors, keyboards, mice and accessories, with advice on what fits your work and budget.</p>
       </article>
     </div>
   </div>
 </section>
 
-<section class="stats-band">
-  <div class="container stats-grid">
-    <div class="stat">
-      <strong>{{ store_profile.years_experience }}+</strong>
-      <span>Years in print</span>
+<section class="sf-section sf-section-soft">
+  <div class="container">
+    <div class="sf-section-head">
+      <div>
+        <span class="sf-eyebrow">How it works</span>
+        <h2>From first conversation to handover</h2>
+        <p>A simple process with clear checkpoints, so you always know what happens next.</p>
+      </div>
+      <a href="{% url 'storefront:contact' %}?subject=Custom%20project" class="sf-link">Start a project <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
     </div>
-    <div class="stat">
-      <strong>{{ store_profile.projects_delivered }}+</strong>
+
+    <div class="sf-process-grid">
+      <article class="sf-process-step">
+        <span class="sf-process-number">01</span>
+        <h3>Tell us what you need</h3>
+        <p>Share the problem, the idea, the quantities and the deadline. A rough brief is enough to begin.</p>
+      </article>
+      <article class="sf-process-step">
+        <span class="sf-process-number">02</span>
+        <h3>We scope and quote</h3>
+        <p>You get a clear price, a timeline and a written scope. No work starts until you approve.</p>
+      </article>
+      <article class="sf-process-step">
+        <span class="sf-process-number">03</span>
+        <h3>We build, install or print</h3>
+        <p>We develop, fit or produce the work and check every detail before it reaches you.</p>
+      </article>
+      <article class="sf-process-step">
+        <span class="sf-process-number">04</span>
+        <h3>Handover and support</h3>
+        <p>We show you how it works, deliver your order and stay available for questions or maintenance.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sf-stats-band">
+  <div class="container sf-stats-grid">
+    <div class="sf-stat">
+      <strong><span data-count-up="{{ store_profile.years_experience }}">{{ store_profile.years_experience }}</span>+</strong>
+      <span>Years of experience</span>
+    </div>
+    <div class="sf-stat">
+      <strong><span data-count-up="{{ store_profile.projects_delivered }}">{{ store_profile.projects_delivered }}</span>+</strong>
       <span>Projects delivered</span>
     </div>
-    <div class="stat">
-      <strong>{{ store_profile.happy_clients }}+</strong>
+    <div class="sf-stat">
+      <strong><span data-count-up="{{ store_profile.happy_clients }}">{{ store_profile.happy_clients }}</span>+</strong>
       <span>Happy clients</span>
     </div>
-    <div class="stat">
+    <div class="sf-stat">
       <strong>100%</strong>
       <span>Care, every time</span>
     </div>
   </div>
 </section>
 
-<section class="section final-cta-section">
+<section class="sf-section sf-final-section">
   <div class="container">
-    <div class="final-cta reveal">
-      <span class="eyebrow">Let's make something great</span>
-      <h2>Come for the print. Stay for the people.</h2>
-      <p>Browse ready-to-order products or tell us about a custom project. We'd love to hear what you're working on.</p>
-      <div class="final-cta-actions">
-        <a href="{% url 'storefront:shop' %}" class="btn btn-accent btn-lg">Shop products <i class="bi bi-arrow-right"></i></a>
+    <div class="sf-final-cta">
+      <div class="sf-final-copy">
+        <span class="sf-eyebrow">Let us build something that works</span>
+        <h2>Practical technology, delivered properly.</h2>
+        <p>Browse ready-to-order services and IT gadgets, or tell us about a custom project. We would love to hear what you are working on.</p>
+      </div>
+      <div class="sf-final-actions">
+        <a href="{% url 'storefront:shop' %}" class="btn btn-accent btn-lg">Browse the store <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         <a href="{% url 'storefront:contact' %}" class="btn btn-outline btn-lg">Talk to us</a>
       </div>
     </div>

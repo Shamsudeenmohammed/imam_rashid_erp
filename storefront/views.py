@@ -2,15 +2,20 @@
 
 import json
 import logging
+from decimal import Decimal
 from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import login, update_session_auth_hash
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import LogoutView
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import Count, Q, Sum
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
@@ -23,11 +28,22 @@ from .cart import Cart, MAX_QUANTITY
 from .forms import (
     CONTACT_SUBJECT_SUGGESTIONS,
     CheckoutForm,
+    ClaimOrderForm,
     ContactForm,
+    CustomerLoginForm,
+    CustomerPasswordChangeForm,
+    CustomerProfileForm,
+    CustomerSignupForm,
     NewsletterForm,
     TrackOrderForm,
 )
-from .models import ContactMessage, NewsletterSubscriber, OnlineOrder, StoreProfile
+from .models import (
+    ContactMessage,
+    NewsletterSubscriber,
+    OnlineOrder,
+    PAYMENT_STATUS,
+    StoreProfile,
+)
 from .messaging import notify_contact, notify_newsletter
 from .paystack import (
     PaystackError,
@@ -69,6 +85,15 @@ __all__ = [
     "OrderDetailView",
     "TrackOrderView",
     "paystack_webhook",
+    "AccountSignupView",
+    "AccountLoginView",
+    "AccountLogoutView",
+    "AccountHomeView",
+    "AccountOrderListView",
+    "AccountOrderDetailView",
+    "AccountClaimOrderView",
+    "AccountProfileView",
+    "AccountPasswordChangeView",
 ]
 
 
@@ -90,6 +115,18 @@ def _safe_next(request, fallback):
         or request.GET.get("next")
         or request.META.get("HTTP_REFERER")
     )
+    if candidate and url_has_allowed_host_and_scheme(
+        candidate,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return candidate
+    return fallback
+
+
+def _safe_auth_next(request, fallback):
+    """Safe redirect target from explicit ``next`` fields only."""
+    candidate = request.POST.get("next") or request.GET.get("next")
     if candidate and url_has_allowed_host_and_scheme(
         candidate,
         allowed_hosts={request.get_host()},
@@ -135,8 +172,16 @@ class HomeView(TemplateView):
         context = super().get_context_data(**kwargs)
         profile = StoreProfile.load()
         products = published_products(profile)
+        featured = list(featured_products(profile, limit=8))
+        featured_ids = [product.pk for product in featured]
+        fillers = list(
+            products.exclude(pk__in=featured_ids).order_by("-created_at", "name")[
+                : max(0, 8 - len(featured))
+            ]
+        )
         context["profile"] = profile
-        context["featured"] = featured_products(profile, limit=8)
+        context["featured"] = featured
+        context["popular_products"] = featured + fillers
         context["categories"] = list(storefront_categories(profile)[:6])
         context["total_products"] = products.count()
         context["new_products"] = list(products.order_by("-created_at", "name")[:4])
@@ -483,10 +528,26 @@ class CheckoutView(FormView):
 
     def get_initial(self):
         initial = super().get_initial()
+
+        # Signed-in customers start with what we already know.
+        if self.request.user.is_authenticated:
+            user = self.request.user
+            initial.update(
+                {
+                    "customer_name": user.display_name,
+                    "email": user.email
+                    or (user.username if "@" in (user.username or "") else ""),
+                    "phone": user.phone,
+                    "address": getattr(user, "default_address", ""),
+                    "city": getattr(user, "default_city", ""),
+                }
+            )
+
+        # A previous checkout fills any gaps we don't already have.
         saved = self.request.session.get("storefront_customer")
         if isinstance(saved, dict):
             for key in ("customer_name", "email", "phone", "address", "city"):
-                if saved.get(key):
+                if saved.get(key) and not initial.get(key):
                     initial[key] = saved[key]
         return initial
 
@@ -515,6 +576,9 @@ class CheckoutView(FormView):
                 cart=self.cart,
                 data=form.cleaned_data,
                 profile=self.profile,
+                customer=(
+                    self.request.user if self.request.user.is_authenticated else None
+                ),
             )
         except ValidationError as exc:
             form.add_error(None, exc.messages[0] if exc.messages else str(exc))
@@ -777,6 +841,316 @@ class TrackOrderView(FormView):
             )
             return self.form_invalid(form)
         return redirect("storefront:order_detail", reference=order.reference)
+
+
+# ---------------------------------------------------------------------------
+# Customer accounts
+# ---------------------------------------------------------------------------
+
+
+class CustomerLoginRequiredMixin(LoginRequiredMixin):
+    login_url = reverse_lazy("storefront:account_login")
+
+
+def _sync_marketing_subscription(user):
+    """Keep the newsletter list in step with a customer's marketing choice."""
+    email = (getattr(user, "email", "") or "").strip().lower()
+    if not email:
+        return
+    subscriber = NewsletterSubscriber.objects.filter(email__iexact=email).first()
+    if user.marketing_opt_in:
+        if subscriber is None:
+            NewsletterSubscriber.objects.create(email=email, is_active=True)
+        elif not subscriber.is_active:
+            subscriber.is_active = True
+            subscriber.save(update_fields=["is_active", "updated_at"])
+    elif subscriber is not None and subscriber.is_active:
+        subscriber.is_active = False
+        subscriber.save(update_fields=["is_active", "updated_at"])
+
+
+class AccountSignupView(FormView):
+    template_name = "storefront/account_signup.html"
+    form_class = CustomerSignupForm
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect(
+                _safe_auth_next(request, reverse("storefront:account_home"))
+            )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["profile"] = StoreProfile.load()
+        context["next"] = (
+            self.request.POST.get("next") or self.request.GET.get("next") or ""
+        )
+        return context
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            user = form.save()
+            _sync_marketing_subscription(user)
+
+        login(
+            self.request,
+            user,
+            backend="django.contrib.auth.backends.ModelBackend",
+        )
+        messages.success(
+            self.request,
+            "Welcome! Your customer account is ready.",
+        )
+        fallback = reverse("storefront:account_home")
+        return redirect(_safe_auth_next(self.request, fallback))
+
+
+class AccountLoginView(FormView):
+    template_name = "storefront/account_login.html"
+    form_class = CustomerLoginForm
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect(
+                _safe_auth_next(request, reverse("storefront:account_home"))
+            )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["request"] = self.request
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["profile"] = StoreProfile.load()
+        context["next"] = (
+            self.request.POST.get("next") or self.request.GET.get("next") or ""
+        )
+        return context
+
+    def form_valid(self, form):
+        user = form.get_user()
+        login(self.request, user)
+        messages.success(
+            self.request,
+            f"Welcome back, {user.display_name}.",
+        )
+        if user.is_customer:
+            fallback = reverse("storefront:account_home")
+        else:
+            fallback = reverse("accounts:dashboard")
+        return redirect(_safe_auth_next(self.request, fallback))
+
+
+class AccountLogoutView(LogoutView):
+    next_page = reverse_lazy("storefront:home")
+
+
+class AccountHomeView(CustomerLoginRequiredMixin, TemplateView):
+    template_name = "storefront/account_home.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        orders = OnlineOrder.objects.filter(customer=user)
+
+        paid_orders = orders.filter(status="PAID")
+        in_progress = paid_orders.exclude(
+            fulfilment_status__in=["COMPLETED", "CANCELLED"]
+        ).count()
+        paid_total = paid_orders.aggregate(total=Sum("total"))["total"] or Decimal(0)
+
+        context.update(
+            {
+                "profile": StoreProfile.load(),
+                "recent_orders": orders.prefetch_related("items")[:5],
+                "order_count": orders.aggregate(count=Count("pk"))["count"],
+                "paid_count": paid_orders.count(),
+                "pending_count": orders.filter(status="PENDING").count(),
+                "in_progress_count": in_progress,
+                "completed_count": orders.filter(
+                    fulfilment_status="COMPLETED"
+                ).count(),
+                "total_spent": paid_total,
+            }
+        )
+        return context
+
+
+class AccountOrderListView(CustomerLoginRequiredMixin, ListView):
+    template_name = "storefront/account_orders.html"
+    context_object_name = "orders"
+    paginate_by = 8
+
+    def get_queryset(self):
+        queryset = (
+            OnlineOrder.objects.filter(customer=self.request.user)
+            .prefetch_related("items")
+            .order_by("-created_at")
+        )
+
+        status = (self.request.GET.get("status") or "").strip().upper()
+        if status in dict(PAYMENT_STATUS):
+            queryset = queryset.filter(status=status)
+
+        query = (self.request.GET.get("q") or "").strip()
+        if query:
+            queryset = queryset.filter(reference__icontains=query)
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(
+            {
+                "profile": StoreProfile.load(),
+                "status_options": PAYMENT_STATUS,
+                "status_filter": (self.request.GET.get("status") or "").upper(),
+                "q": (self.request.GET.get("q") or "").strip(),
+                "claim_form": ClaimOrderForm(),
+            }
+        )
+        return context
+
+
+class AccountOrderDetailView(CustomerLoginRequiredMixin, DetailView):
+    model = OnlineOrder
+    template_name = "storefront/order_detail.html"
+    context_object_name = "order"
+    slug_field = "reference"
+    slug_url_kwarg = "reference"
+
+    def get_queryset(self):
+        return (
+            OnlineOrder.objects.filter(customer=self.request.user)
+            .select_related("organization", "branch", "partner", "invoice", "payment")
+            .prefetch_related("items__product")
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["profile"] = StoreProfile.load()
+        context["items"] = self.object.items.all()
+        context["account_view"] = True
+        context["celebrate"] = False
+        return context
+
+
+class AccountClaimOrderView(CustomerLoginRequiredMixin, View):
+    """Link a past guest order to this account.
+
+    Requires knowing both the account email address and the order reference,
+    and only ever links an order that is not already owned by someone else.
+    """
+
+    def post(self, request, *args, **kwargs):
+        form = ClaimOrderForm(request.POST)
+        if not form.is_valid():
+            messages.error(request, "Please enter a valid order reference.")
+            return redirect("storefront:account_orders")
+
+        reference = form.cleaned_data["reference"]
+        user = request.user
+        email = (user.email or "").strip()
+
+        if not email:
+            messages.error(
+                request,
+                "Your account has no email address, so we can't match a past order.",
+            )
+            return redirect("storefront:account_orders")
+
+        with transaction.atomic():
+            order = (
+                OnlineOrder.objects.select_for_update()
+                .filter(reference=reference)
+                .first()
+            )
+
+            if order is None:
+                messages.error(
+                    request,
+                    "We couldn't find an order with that reference. Check and try again.",
+                )
+                return redirect("storefront:account_orders")
+
+            if order.customer_id == user.pk:
+                messages.info(request, f"Order {order.reference} is already in your account.")
+                return redirect("storefront:account_order_detail", reference=order.reference)
+
+            if order.customer_id is not None:
+                messages.error(
+                    request, "That order is already linked to another account."
+                )
+                return redirect("storefront:account_orders")
+
+            if (order.email or "").lower() != email.lower():
+                messages.error(
+                    request,
+                    "We can't match that order to your email address. "
+                    "Check the email used at checkout, or contact us.",
+                )
+                return redirect("storefront:account_orders")
+
+            order.customer = user
+            order.save(update_fields=["customer", "updated_at"])
+
+        messages.success(
+            request, f"Order {order.reference} has been added to your account."
+        )
+        return redirect("storefront:account_order_detail", reference=order.reference)
+
+    def get(self, request, *args, **kwargs):
+        return redirect("storefront:account_orders")
+
+
+class AccountProfileView(CustomerLoginRequiredMixin, FormView):
+    template_name = "storefront/account_profile.html"
+    form_class = CustomerProfileForm
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["instance"] = self.request.user
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["profile"] = StoreProfile.load()
+        context["order_count"] = OnlineOrder.objects.filter(
+            customer=self.request.user
+        ).count()
+        return context
+
+    def form_valid(self, form):
+        user = form.save(commit=False)
+        with transaction.atomic():
+            user.save()
+            _sync_marketing_subscription(user)
+        messages.success(self.request, "Your profile has been updated.")
+        return redirect("storefront:account_profile")
+
+
+class AccountPasswordChangeView(CustomerLoginRequiredMixin, FormView):
+    template_name = "storefront/account_password.html"
+    form_class = CustomerPasswordChangeForm
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["profile"] = StoreProfile.load()
+        return context
+
+    def form_valid(self, form):
+        form.save()
+        update_session_auth_hash(self.request, form.user)
+        messages.success(self.request, "Your password has been changed.")
+        return redirect("storefront:account_profile")
 
 
 # ---------------------------------------------------------------------------

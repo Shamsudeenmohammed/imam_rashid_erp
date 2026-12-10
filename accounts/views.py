@@ -3,6 +3,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.db.models import Sum, Count, Q
 from django.http import Http404
+from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.views.generic import CreateView, DetailView, FormView, ListView, UpdateView
@@ -32,6 +33,13 @@ __all__ = [
 class DashboardView(LoginRequiredMixin, ListView):
     template_name = "dashboard.html"
     context_object_name = "audit_recent"
+
+    def dispatch(self, request, *args, **kwargs):
+        # Shopper accounts get their own storefront area; they hold no ERP
+        # permissions and shouldn't land inside the business dashboard.
+        if request.user.is_authenticated and getattr(request.user, "is_customer", False):
+            return redirect("storefront:account_home")
+        return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
         if self.request.user.has_perm("audit.can_view_audit_logs"):

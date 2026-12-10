@@ -369,7 +369,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--no-default-branch",
             action="store_true",
-            help="Do not create the default Accra branch.",
+            help="Do not create the default Northern branch.",
         )
 
     def handle(self, *args, **options):
@@ -391,9 +391,9 @@ class Command(BaseCommand):
         if not options["no_default_branch"]:
             branch, b_created = Branch.objects.get_or_create(
                 organization=org,
-                code="ACC-01",
+                code="NOR-01",
                 defaults={
-                    "name": "Accra Branch",
+                    "name": "Northern Branch",
                     "address": "",
                     "phone": "",
                     "is_active": True,

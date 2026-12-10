@@ -7,17 +7,51 @@ from .models import Role, User
 
 @admin.register(User)
 class ErpUserAdmin(UserAdmin):
-    list_display = ("username", "first_name", "last_name", "email", "phone", "is_active", "is_account_owner")
-    list_filter = ("is_active", "is_account_owner", "is_staff", "organization")
+    list_display = (
+        "username",
+        "first_name",
+        "last_name",
+        "email",
+        "phone",
+        "account_type",
+        "is_active",
+        "is_account_owner",
+    )
+    list_filter = ("account_type", "is_active", "is_account_owner", "is_staff", "organization")
     search_fields = ("username", "first_name", "last_name", "email", "phone")
     fieldsets = UserAdmin.fieldsets + (
         (
-            "ERP information",
-            {"fields": ("phone", "job_title", "organization", "is_account_owner")},
+            "Account type",
+            {"fields": ("account_type",)},
+        ),
+        (
+            "Contact & preferences",
+            {
+                "fields": (
+                    "phone",
+                    "job_title",
+                    "organization",
+                    "is_account_owner",
+                    "default_address",
+                    "default_city",
+                    "marketing_opt_in",
+                ),
+            },
         ),
     )
     add_fieldsets = UserAdmin.add_fieldsets + (
-        ("ERP information", {"fields": ("phone", "job_title", "organization", "is_account_owner")}),
+        (
+            "Account information",
+            {
+                "fields": (
+                    "account_type",
+                    "phone",
+                    "job_title",
+                    "organization",
+                    "is_account_owner",
+                ),
+            },
+        ),
     )
 
     def has_delete_permission(self, request, obj=None):

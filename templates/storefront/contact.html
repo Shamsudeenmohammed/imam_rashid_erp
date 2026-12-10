@@ -1,190 +1,260 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}Contact {{ store_profile.display_brand }}   let's talk print{% endblock %}
-{% block meta_description %}Questions about a product, delivery, software development or a laptop enquiry? Contact {{ store_profile.display_brand }} and we'll help you get it made.{% endblock %}
+{% block title %}Contact {{ store_profile.display_brand }} &middot; Let us talk{% endblock %}
+{% block meta_description %}Need software, CCTV installation, custom T-shirt printing or IT gadgets? Contact {{ store_profile.display_brand }} and a real person will help.{% endblock %}
 
 {% block content %}
-<section class="page-hero contact-hero">
+<section class="sf-page-hero">
+  <div class="sf-page-hero-wash" aria-hidden="true"></div>
   <div class="container">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="{% url 'storefront:home' %}">Home</a>
       <i class="bi bi-chevron-right" aria-hidden="true"></i>
       <span>Contact</span>
     </nav>
-    <div class="page-hero-grid">
-      <div>
-        <span class="eyebrow">Let's talk</span>
-        <h1>Tell us what you're making.</h1>
-        <p class="page-hero-lead">A quick question, a quote for a big project or help with an order   send a note and a real person will get back to you.</p>
+
+    <div class="sf-page-hero-grid sf-contact-hero-grid">
+      <div class="sf-page-hero-copy">
+        <span class="sf-eyebrow">Let us talk</span>
+        <h1>Tell us what you need.</h1>
+        <p class="sf-page-lead">A quick question, a quote for a project or help with an order: send a note and a real person will get back to you.</p>
       </div>
-      <div class="shop-hero-note contact-hero-note">
-        <i class="bi bi-chat-heart"></i>
-        <span>Usually replies within one working day<br><small>Mon – Fri, 8:00am – 6:00pm</small></span>
-      </div>
+
+      <aside class="sf-response-card">
+        <span class="sf-response-icon"><i class="bi bi-chat-heart" aria-hidden="true"></i></span>
+        <div>
+          <strong>We reply within one working day</strong>
+          <span>Monday to Friday, 8:00am to 6:00pm</span>
+        </div>
+      </aside>
     </div>
   </div>
 </section>
 
-<section class="section contact-section">
-  <div class="container contact-layout">
-    <div class="contact-main">
-      <form method="post" class="checkout-card contact-form-card" data-contact-form novalidate>
-        {% csrf_token %}
-        {{ form.website }}
-
-        <div class="checkout-card-head">
-          <span class="checkout-step-number">Hi</span>
-          <div>
-            <h2>Send us a message</h2>
-            <p>The more detail you share, the better we can help.</p>
-          </div>
-        </div>
-
-        {% if form.non_field_errors %}
-          <div class="form-alert" role="alert">
-            <i class="bi bi-exclamation-triangle-fill"></i>
-            <div>
-              {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
-            </div>
-          </div>
-        {% endif %}
-
-        <div class="form-grid">
-          <div class="form-field">
-            <label for="{{ form.name.id_for_label }}">Your name <span>*</span></label>
-            {{ form.name }}
-            {% for error in form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-          </div>
-          <div class="form-field">
-            <label for="{{ form.email.id_for_label }}">Email address <span>*</span></label>
-            {{ form.email }}
-            {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-          </div>
-          <div class="form-field">
-            <label for="{{ form.phone.id_for_label }}">Phone number <span class="optional">(optional)</span></label>
-            {{ form.phone }}
-            {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-          </div>
-          <div class="form-field">
-            <label for="{{ form.subject.id_for_label }}">What can we help with? <span>*</span></label>
-            {{ form.subject }}
-            <div class="subject-chips" role="group" aria-label="Quick enquiry topics">
-              {% for subject in contact_subjects %}
-                <button type="button" class="subject-chip" data-subject-chip data-subject="{{ subject }}">{{ subject }}</button>
-              {% endfor %}
-            </div>
-            <datalist id="contact-subject-suggestions">
-              {% for subject in contact_subjects %}
-                <option value="{{ subject }}"></option>
-              {% endfor %}
-            </datalist>
-            {% for error in form.subject.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-          </div>
-          <div class="form-field form-field-full">
-            <label for="{{ form.message.id_for_label }}">Your message <span>*</span></label>
-            {{ form.message }}
-            {% for error in form.message.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-accent btn-lg" data-submit-button>
-          <span class="btn-label">Send message <i class="bi bi-send"></i></span>
-          <span class="btn-loading"><i class="bi bi-arrow-repeat"></i> Sending…</span>
-        </button>
-        <p class="checkout-terms">We only use your details to reply to this message. No spam, ever.</p>
-      </form>
-    </div>
-
-    <aside class="contact-aside">
-      <div class="contact-card">
-        <span class="contact-card-icon"><i class="bi bi-geo-alt"></i></span>
-        <h3>Visit the studio</h3>
-        {% if store_profile.display_address %}
-          <p>{{ store_profile.display_address|linebreaksbr }}</p>
-          <a href="{{ store_profile.maps_url }}" target="_blank" rel="noopener" class="text-link">Open in Maps <i class="bi bi-arrow-up-right"></i></a>
-        {% else %}
-          <p>Our studio address is coming soon. Get in touch and we'll share directions.</p>
-        {% endif %}
-      </div>
-
-      <div class="contact-card">
-        <span class="contact-card-icon"><i class="bi bi-telephone"></i></span>
-        <h3>Call or WhatsApp</h3>
-        {% if store_profile.display_phone %}
-          <p><a href="tel:{{ store_profile.display_phone }}">{{ store_profile.display_phone }}</a></p>
-        {% endif %}
-        {% if store_profile.whatsapp_url %}
-          <a href="{{ store_profile.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-block"><i class="bi bi-whatsapp"></i> Chat on WhatsApp</a>
-        {% elif not store_profile.display_phone %}
-          <p>Send a message and we'll share the best number to reach us.</p>
-        {% endif %}
-      </div>
-
-      <div class="contact-card">
-        <span class="contact-card-icon"><i class="bi bi-envelope"></i></span>
-        <h3>Email</h3>
-        {% if store_profile.display_email %}
-          <p><a href="mailto:{{ store_profile.display_email }}">{{ store_profile.display_email }}</a></p>
-        {% else %}
-          <p>Use the form and we'll reply from our studio inbox.</p>
-        {% endif %}
-        {% if store_profile.business_hours %}
-          <div class="contact-hours">
-            <span class="detail-label">Opening hours</span>
-            <p>{{ store_profile.business_hours|linebreaksbr }}</p>
-          </div>
-        {% endif %}
-      </div>
-
-      {% if store_profile.social_links %}
-        <div class="contact-card contact-card-social">
-          <h3>Follow along</h3>
-          <div class="social-links">
-            {% for label, url, icon in store_profile.social_links %}
-              {% if url %}
-                <a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ label }}"><i class="bi {{ icon }}"></i></a>
-              {% endif %}
-            {% endfor %}
-          </div>
-        </div>
-      {% endif %}
-    </aside>
-  </div>
-</section>
-
-<section class="section section-tint contact-faq-section">
+<section class="sf-section sf-contact-section">
   <div class="container">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">Before you ask</span>
-        <h2>Quick answers</h2>
+    <div class="sf-contact-channels">
+      <a class="sf-channel-card" href="#contact-form">
+        <span class="sf-channel-icon"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
+        <span class="sf-channel-copy">
+          <strong>Send a message</strong>
+          <small>Tell us what you need. The form takes about a minute.</small>
+        </span>
+        <span class="sf-channel-link">Start here <i class="bi bi-arrow-down" aria-hidden="true"></i></span>
+      </a>
+
+      {% if store_profile.whatsapp_url %}
+        <a class="sf-channel-card" href="{{ store_profile.whatsapp_url }}" target="_blank" rel="noopener">
+          <span class="sf-channel-icon"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
+          <span class="sf-channel-copy">
+            <strong>Chat on WhatsApp</strong>
+            <small>Prefer a quick chat? Message us and we will reply during office hours.</small>
+          </span>
+          <span class="sf-channel-link">Open WhatsApp <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+        </a>
+      {% elif store_profile.display_phone %}
+        <a class="sf-channel-card" href="tel:{{ store_profile.display_phone }}">
+          <span class="sf-channel-icon"><i class="bi bi-telephone" aria-hidden="true"></i></span>
+          <span class="sf-channel-copy">
+            <strong>Call our team</strong>
+            <small>{{ store_profile.display_phone }} during opening hours.</small>
+          </span>
+          <span class="sf-channel-link">Call now <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+        </a>
+      {% else %}
+        <a class="sf-channel-card" href="#contact-form">
+          <span class="sf-channel-icon"><i class="bi bi-telephone" aria-hidden="true"></i></span>
+          <span class="sf-channel-copy">
+            <strong>Prefer a call?</strong>
+            <small>Leave your number in the form and we will call you back.</small>
+          </span>
+          <span class="sf-channel-link">Request a callback <i class="bi bi-arrow-down" aria-hidden="true"></i></span>
+        </a>
+      {% endif %}
+
+      <div class="sf-channel-card sf-channel-card-hours">
+        <span class="sf-channel-icon"><i class="bi bi-clock" aria-hidden="true"></i></span>
+        <span class="sf-channel-copy">
+          <strong>Office hours</strong>
+          <small>
+            {% if store_profile.business_hours %}
+              {{ store_profile.business_hours|clean_copy|linebreaksbr }}
+            {% else %}
+              Monday to Friday, 8:00am to 6:00pm
+            {% endif %}
+          </small>
+        </span>
+        <span class="sf-channel-link">Northern, Ghana</span>
       </div>
-      <a href="{% url 'storefront:order_track' %}" class="text-link">Track an order <i class="bi bi-arrow-up-right"></i></a>
     </div>
-    <div class="product-accordion contact-accordion">
+
+    <div class="sf-contact-layout">
+      <div class="sf-contact-main">
+        <form method="post" class="sf-form-card" id="contact-form" data-contact-form>
+          {% csrf_token %}
+          {{ form.website }}
+
+          <div class="sf-form-head">
+            <span class="sf-form-icon"><i class="bi bi-send" aria-hidden="true"></i></span>
+            <div>
+              <h2>Send us a message</h2>
+              <p>The more detail you share, the better we can help.</p>
+            </div>
+          </div>
+
+          {% if form.non_field_errors %}
+            <div class="form-alert" role="alert">
+              <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+              <div>
+                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="{{ form.name.id_for_label }}">Your name <span>*</span></label>
+              {{ form.name }}
+              {% for error in form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field">
+              <label for="{{ form.email.id_for_label }}">Email address <span>*</span></label>
+              {{ form.email }}
+              {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field">
+              <label for="{{ form.phone.id_for_label }}">Phone number <span class="optional">(optional)</span></label>
+              {{ form.phone }}
+              {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field">
+              <label for="{{ form.subject.id_for_label }}">What can we help with? <span>*</span></label>
+              {{ form.subject }}
+              <div class="subject-chips" role="group" aria-label="Quick enquiry topics">
+                {% for subject in contact_subjects %}
+                  <button type="button" class="subject-chip" data-subject-chip data-subject="{{ subject }}">{{ subject }}</button>
+                {% endfor %}
+              </div>
+              <datalist id="contact-subject-suggestions">
+                {% for subject in contact_subjects %}
+                  <option value="{{ subject }}"></option>
+                {% endfor %}
+              </datalist>
+              {% for error in form.subject.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field form-field-full">
+              <label for="{{ form.message.id_for_label }}">Your message <span>*</span></label>
+              {{ form.message }}
+              {% for error in form.message.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+          </div>
+
+          <div class="sf-form-footer">
+            <button type="submit" class="btn btn-accent btn-lg" data-submit-button>
+              <span class="btn-label">Send message <i class="bi bi-send" aria-hidden="true"></i></span>
+              <span class="btn-loading"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Sending</span>
+            </button>
+            <p class="sf-form-note"><i class="bi bi-shield-lock" aria-hidden="true"></i> We only use your details to reply to this message. No spam, ever.</p>
+          </div>
+        </form>
+      </div>
+
+      <aside class="sf-contact-aside">
+        <div class="sf-aside-card sf-aside-card-accent">
+          <span class="sf-aside-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+          <h3>What happens next</h3>
+          <ol class="sf-next-list">
+            <li><span>1</span><div><strong>We read your message</strong><small>Usually the same working day.</small></div></li>
+            <li><span>2</span><div><strong>We reply with next steps</strong><small>Questions, options, or a clear quote.</small></div></li>
+            <li><span>3</span><div><strong>You decide</strong><small>No pressure and no surprise costs.</small></div></li>
+          </ol>
+        </div>
+
+        {% if store_profile.display_address or store_profile.display_email %}
+          <div class="sf-aside-card">
+            <h3>Office details</h3>
+            {% if store_profile.display_address %}
+              <p class="sf-aside-line"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ store_profile.display_address|linebreaksbr }}</span></p>
+              {% if store_profile.maps_url %}
+                <a href="{{ store_profile.maps_url }}" target="_blank" rel="noopener" class="sf-link">Open in Maps <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+              {% endif %}
+            {% endif %}
+            {% if store_profile.display_email %}
+              <p class="sf-aside-line"><i class="bi bi-envelope" aria-hidden="true"></i><a href="mailto:{{ store_profile.display_email }}">{{ store_profile.display_email }}</a></p>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="sf-aside-card">
+          <h3>Already ordered?</h3>
+          <p class="sf-aside-text">Use your order reference to see the latest status, payment details and delivery information.</p>
+          <a href="{% url 'storefront:order_track' %}" class="btn btn-outline btn-block">Track your order <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+
+        {% if store_profile.social_links %}
+          <div class="sf-aside-card sf-aside-card-social">
+            <h3>Follow along</h3>
+            <div class="social-links">
+              {% for label, url, icon in store_profile.social_links %}
+                {% if url %}
+                  <a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ label }}"><i class="bi {{ icon }}" aria-hidden="true"></i></a>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="sf-section sf-section-soft sf-faq-section">
+  <div class="container">
+    <div class="sf-section-head">
+      <div>
+        <span class="sf-eyebrow">Before you ask</span>
+        <h2>Quick answers</h2>
+        <p>A few things customers usually want to know before placing an order.</p>
+      </div>
+      <a href="{% url 'storefront:order_track' %}" class="sf-link">Track an order <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+    </div>
+
+    <div class="sf-faq-list" data-accordion>
       <details open>
-        <summary>How long does an order take? <i class="bi bi-chevron-down"></i></summary>
-        <div class="accordion-body">
-          <p>Ready-to-order products are usually prepared within 2–5 working days. Custom projects depend on the finish and quantity   we'll give you a clear timeline with your quote.</p>
+        <summary>How long does an order take? <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+        <div class="sf-faq-body">
+          <p>Ready-to-order products are usually prepared within 2 to 5 working days. Custom software, CCTV and printing projects depend on the scope and quantity. We will give you a clear timeline with your quote.</p>
         </div>
       </details>
       <details>
-        <summary>Can I pick up instead of paying for delivery? <i class="bi bi-chevron-down"></i></summary>
-        <div class="accordion-body">
-          <p>Yes. Choose “Pick up from the studio” at checkout and there's no delivery fee. We'll let you know when your order is ready.</p>
+        <summary>Can I pick up instead of paying for delivery? <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+        <div class="sf-faq-body">
+          <p>Yes. Choose “Pick up from our office” at checkout and there is no delivery fee. We will let you know when your order is ready.</p>
         </div>
       </details>
       <details>
-        <summary>Do you deliver outside Accra? <i class="bi bi-chevron-down"></i></summary>
-        <div class="accordion-body">
-          <p>We deliver nationwide. Delivery is calculated at checkout, and it's free on larger orders. If you're unsure, send us your location and we'll confirm.</p>
+        <summary>Do you deliver outside Northern? <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+        <div class="sf-faq-body">
+          <p>We deliver nationwide. Delivery is calculated at checkout, and it is free on larger orders. If you are unsure, send us your location and we will confirm.</p>
         </div>
       </details>
       <details>
-        <summary>I need something that isn't on the site. <i class="bi bi-chevron-down"></i></summary>
-        <div class="accordion-body">
-          <p>That's our favourite kind of project. Tell us the size, quantity and finish you have in mind and we'll come back with options and a quote.</p>
+        <summary>Do you install CCTV and deliver software outside Northern? <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+        <div class="sf-faq-body">
+          <p>Yes. We install CCTV systems and deliver software projects for clients across Ghana. Any travel or installation costs are explained clearly in your quote.</p>
+        </div>
+      </details>
+      <details>
+        <summary>I need something that is not on the site. <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+        <div class="sf-faq-body">
+          <p>That is our favourite kind of project. Tell us the problem or the outcome you need, and we will come back with practical options and a clear quote.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Which payment methods do you accept? <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+        <div class="sf-faq-body">
+          <p>Online payments are handled securely by Paystack. You can pay by card, MTN MoMo, Telecel Cash, AT Money and other supported methods.</p>
         </div>
       </details>
     </div>

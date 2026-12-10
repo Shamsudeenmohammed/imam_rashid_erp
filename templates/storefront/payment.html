@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}Pay for order {{ order.reference }}   {{ store_profile.display_brand }}{% endblock %}
+{% block title %}Pay for order {{ order.reference }} &middot; {{ store_profile.display_brand }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero-small">
@@ -15,7 +15,7 @@
     </nav>
     <span class="eyebrow">One last step</span>
     <h1>Complete your payment.</h1>
-    <p>Your order is saved. Pay securely to send it to the studio.</p>
+    <p>Your order is saved. Pay securely to send it to our team.</p>
 
     <ol class="checkout-steps" aria-label="Checkout progress">
       <li class="done"><span><i class="bi bi-check-lg"></i></span> Cart</li>
@@ -49,7 +49,7 @@
       {% if order.status == 'FAILED' %}
         <div class="payment-status-note warning">
           <i class="bi bi-exclamation-triangle-fill"></i>
-          <span>Your previous payment attempt didn't complete. You can try again below   your order is still saved.</span>
+          <span>Your previous payment attempt did not complete. You can try again below; your order is still saved.</span>
         </div>
       {% endif %}
 
@@ -79,10 +79,10 @@
           <i class="bi bi-exclamation-triangle-fill"></i>
           <div>
             <p><strong>Payments aren't configured yet.</strong></p>
-            <p>Please contact the studio to complete this order, or try again later.</p>
+            <p>Please contact our team to complete this order, or try again later.</p>
           </div>
         </div>
-        <a href="{% url 'storefront:contact' %}?subject=Payment%20help%20for%20{{ order.reference|urlencode }}" class="btn btn-ink btn-block">Contact the studio</a>
+        <a href="{% url 'storefront:contact' %}?subject=Payment%20help%20for%20{{ order.reference|urlencode }}" class="btn btn-ink btn-block">Contact our team</a>
       {% endif %}
 
       <div class="payment-methods">

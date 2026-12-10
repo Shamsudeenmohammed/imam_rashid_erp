@@ -177,6 +177,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
+    "accounts.backends.EmailBackend",
     "accounts.backends.RoleBackend",
 ]
 

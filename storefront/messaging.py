@@ -113,7 +113,7 @@ def send_sms(*, to, body, sender=None):
 
 
 def notify_contact(message, *, to_email=None, to_phone=None, from_email=None):
-    """Notify the studio by email and SMS after a public contact message."""
+    """Notify the team by email and SMS after a public contact message."""
     recipient_email = to_email or getattr(settings, "DEFAULT_FROM_EMAIL", "")
     subject = f"New storefront enquiry   {message.subject}"
     text = (

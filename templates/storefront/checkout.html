@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load storefront_extras %}
 
-{% block title %}Checkout   {{ store_profile.display_brand }}{% endblock %}
+{% block title %}Checkout &middot; {{ store_profile.display_brand }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero-small">
@@ -48,6 +48,20 @@
             <p>So we can keep you updated about your order.</p>
           </div>
         </div>
+
+        {% if user.is_authenticated %}
+          <div class="checkout-account-note">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <div><strong>Saved to your account.</strong><span>This order will appear in <a href="{% url 'storefront:account_orders' %}">My orders</a>.</span></div>
+          </div>
+        {% else %}
+          <div class="checkout-account-note checkout-account-nudge">
+            <i class="bi bi-person-plus" aria-hidden="true"></i>
+            <div><strong>Create a free account.</strong><span>Save time next time and see your orders in one place.</span></div>
+            <a class="btn btn-outline" href="{% url 'storefront:account_signup' %}?next={% url 'storefront:checkout' %}">Create account</a>
+          </div>
+        {% endif %}
+
         <div class="form-grid">
           <div class="form-field form-field-full">
             <label for="{{ form.customer_name.id_for_label }}">Full name <span>*</span></label>
@@ -72,7 +86,7 @@
           <span class="checkout-step-number">02</span>
           <div>
             <h2>Delivery</h2>
-            <p>Pick up from the studio or let us bring it to you.</p>
+            <p>Pick up from our office or let us bring it to you.</p>
           </div>
         </div>
 
@@ -85,7 +99,7 @@
               </span>
               <span class="delivery-option-copy">
                 <strong>{{ radio.choice_label }}</strong>
-                <small>{% if radio.data.value == 'PICKUP' %}Ready when you are   no delivery fee.{% else %}Delivered to your door, anywhere in Ghana.{% endif %}</small>
+                <small>{% if radio.data.value == 'PICKUP' %}Ready when you are. No delivery fee.{% else %}Delivered to your door, anywhere in Ghana.{% endif %}</small>
               </span>
               <span class="delivery-option-price">
                 {% if radio.data.value == 'PICKUP' %}Free{% else %}{{ profile.delivery_fee|money:store_currency }}{% endif %}
@@ -142,7 +156,7 @@
         {% endif %}
 
         <button type="submit" class="btn btn-accent btn-lg btn-block checkout-pay-btn" data-pay-button data-total="{{ total }}">
-          Continue to payment   {{ total|money:store_currency }} <i class="bi bi-arrow-right"></i>
+          Continue to payment · {{ total|money:store_currency }} <i class="bi bi-arrow-right"></i>
         </button>
         <p class="checkout-terms">By placing this order you agree to be contacted about your order. Need help? <a href="{% url 'storefront:contact' %}">Talk to us</a>.</p>
       </section>
@@ -155,7 +169,7 @@
           <div class="checkout-summary-item">
             <span class="checkout-summary-media">
               {% if line.product.storefront_image %}
-                <img src="{{ line.product.storefront_image.url }}" alt="{{ line.product.name }}">
+                <img src="{{ line.product.storefront_image.url }}" alt="{{ line.product.name|clean_title }}">
               {% else %}
                 <span class="product-placeholder product-placeholder-tiny">
                   <span class="placeholder-initials">{{ line.product.name|slice:":2"|upper }}</span>
@@ -163,7 +177,7 @@
               {% endif %}
               <span class="checkout-summary-qty">{{ line.quantity }}</span>
             </span>
-            <span class="checkout-summary-name">{{ line.product.name }}<small>{{ line.unit_price|money:store_currency }} / {{ line.product.unit }}</small></span>
+            <span class="checkout-summary-name">{{ line.product.name|clean_title }}<small>{{ line.unit_price|money:store_currency }} / {{ line.product.unit|unit_label }}</small></span>
             <span class="checkout-summary-price">{{ line.line_total|money:store_currency }}</span>
           </div>
         {% endfor %}

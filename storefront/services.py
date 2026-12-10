@@ -64,11 +64,18 @@ def order_payment_reference(order):
     return f"{order.reference}-{token}"
 
 
-def create_online_order(*, cart, data, profile=None):
-    """Create an unpaid online order from the current cart and checkout data."""
+def create_online_order(*, cart, data, profile=None, customer=None):
+    """Create an unpaid online order from the current cart and checkout data.
+
+    ``customer`` links the order to a signed-in customer account.  Guest
+    checkouts still work; their details stay on the order itself.
+    """
     lines = cart.lines
     if not lines:
         raise ValidationError("Your cart is empty.")
+
+    if customer is not None and not getattr(customer, "is_authenticated", False):
+        customer = None
 
     for line in lines:
         if not line.product.is_active or not line.product.show_in_store:
@@ -107,6 +114,7 @@ def create_online_order(*, cart, data, profile=None):
             organization=organization,
             branch=branch,
             reference=reference,
+            customer=customer,
             customer_name=data["customer_name"].strip(),
             email=data["email"].strip().lower(),
             phone=data["phone"].strip(),

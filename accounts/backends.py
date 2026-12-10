@@ -1,7 +1,39 @@
+from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth.models import Permission
 
-__all__ = ["RoleBackend"]
+__all__ = ["RoleBackend", "EmailBackend"]
+
+
+class EmailBackend(ModelBackend):
+    """Authenticate a user by email address (case-insensitive).
+
+    Runs alongside Django's username ``ModelBackend``: staff keep logging in
+    with their username, while customers sign in with the email address they
+    registered.  If several accounts share one email address, an exact
+    username match wins; otherwise no account is picked arbitrarily.
+    """
+
+    def authenticate(self, request, username=None, password=None, **kwargs):
+        if not username or password is None:
+            return None
+        email = str(username).strip().lower()
+        if not email:
+            return None
+
+        UserModel = get_user_model()
+        try:
+            user = UserModel.objects.get(email__iexact=email)
+        except UserModel.DoesNotExist:
+            return None
+        except UserModel.MultipleObjectsReturned:
+            user = UserModel.objects.filter(username__iexact=email).first()
+            if user is None:
+                return None
+
+        if user.check_password(password) and self.user_can_authenticate(user):
+            return user
+        return None
 
 
 class RoleBackend(ModelBackend):
