@@ -1,0 +1,101 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}Create account &middot; {{ store_profile.display_brand }}{% endblock %}
+{% block meta_description %}Create a customer account to track orders, see receipts and save your details.{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-small account-auth-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'storefront:home' %}">Home</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>Create account</span>
+    </nav>
+    <span class="eyebrow">Customer account</span>
+    <h1>Create your account.</h1>
+    <p>A little now makes every future order simpler. Free, and only for your orders and saved details.</p>
+  </div>
+</section>
+
+<section class="section account-auth-section">
+  <div class="container account-auth-layout">
+    <div class="order-card account-auth-panel account-signup-panel">
+      <div class="account-auth-head">
+        <span class="account-auth-icon"><i class="bi bi-person-plus"></i></span>
+        <div>
+          <h2>Sign up</h2>
+          <p>We'll create your customer account and sign you in.</p>
+        </div>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <div>
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.website }}
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="form-grid">
+          <div class="form-field form-field-full">
+            <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }} <span>*</span></label>
+            {{ form.full_name }}
+            {% for error in form.full_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.email.id_for_label }}">{{ form.email.label }} <span>*</span></label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }} <span>*</span></label>
+            {{ form.phone }}
+            {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }} <span>*</span></label>
+            {{ form.password1 }}
+            {% if form.password1.help_text %}<small class="account-field-help">{{ form.password1.help_text }}</small>{% endif %}
+            {% for error in form.password1.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }} <span>*</span></label>
+            {{ form.password2 }}
+            {% for error in form.password2.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <div class="checkbox-row account-marketing">
+          {{ form.marketing_opt_in }}
+          <label for="{{ form.marketing_opt_in.id_for_label }}">{{ form.marketing_opt_in.label }}</label>
+        </div>
+        {% for error in form.marketing_opt_in.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+        <button type="submit" class="btn btn-accent btn-lg btn-block">Create account <i class="bi bi-arrow-right"></i></button>
+      </form>
+
+      <p class="account-auth-switch">
+        Already have an account? <a href="{% url 'storefront:account_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a>
+      </p>
+      <p class="account-auth-note">Guest checkout stays available. Accounts are only for keeping track of your own orders.</p>
+    </div>
+
+    <aside class="account-auth-aside">
+      <h2>Everything in one place</h2>
+      <ul>
+        <li><i class="bi bi-check-circle-fill"></i> <div><strong>Order history</strong><span>What you ordered, when, and what it cost.</span></div></li>
+        <li><i class="bi bi-check-circle-fill"></i> <div><strong>Progress tracking</strong><span>Payment and delivery status for every order.</span></div></li>
+        <li><i class="bi bi-check-circle-fill"></i> <div><strong>Saved checkout</strong><span>Your name, phone number and delivery address.</span></div></li>
+        <li><i class="bi bi-check-circle-fill"></i> <div><strong>Link past orders</strong><span>Add guest orders made with your email address.</span></div></li>
+      </ul>
+      <a href="{% url 'storefront:shop' %}" class="text-link">Continue shopping without an account</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

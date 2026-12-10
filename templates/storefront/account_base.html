@@ -1,0 +1,78 @@
+{% extends "storefront/base.html" %}
+{% load storefront_extras %}
+
+{% block content %}
+<section class="page-hero page-hero-small account-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'storefront:home' %}">Home</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>My account</span>
+    </nav>
+    <div class="account-hero-row">
+      <div>
+        <span class="eyebrow">Customer account</span>
+        <h1>{% block account_title %}My account{% endblock %}</h1>
+        <p>{% block account_intro %}Your orders, details and everything you need in one place.{% endblock %}</p>
+      </div>
+      <a class="btn btn-outline" href="{% url 'storefront:shop' %}">Continue shopping</a>
+    </div>
+  </div>
+</section>
+
+<section class="section account-section">
+  <div class="container account-layout">
+    <aside class="account-sidebar" aria-label="Account navigation">
+      <div class="account-profile-card">
+        <span class="account-avatar" aria-hidden="true"><i class="bi bi-person-circle"></i></span>
+        <div>
+          <strong>{{ user.display_name }}</strong>
+          <small>{{ user.email }}</small>
+        </div>
+      </div>
+
+      <nav class="account-nav">
+        <a class="account-nav-link {% if request.resolver_match.url_name == 'account_home' %}is-active{% endif %}" href="{% url 'storefront:account_home' %}">
+          <i class="bi bi-grid-1x2" aria-hidden="true"></i> Overview
+        </a>
+        <a class="account-nav-link {% if request.resolver_match.url_name == 'account_orders' or request.resolver_match.url_name == 'account_order_detail' or request.resolver_match.url_name == 'account_order_claim' %}is-active{% endif %}" href="{% url 'storefront:account_orders' %}">
+          <i class="bi bi-box-seam" aria-hidden="true"></i> My orders
+        </a>
+        <a class="account-nav-link {% if request.resolver_match.url_name == 'account_profile' %}is-active{% endif %}" href="{% url 'storefront:account_profile' %}">
+          <i class="bi bi-person" aria-hidden="true"></i> Profile
+        </a>
+        <a class="account-nav-link {% if request.resolver_match.url_name == 'account_password_change' %}is-active{% endif %}" href="{% url 'storefront:account_password_change' %}">
+          <i class="bi bi-shield-lock" aria-hidden="true"></i> Password
+        </a>
+        <a class="account-nav-link" href="{% url 'storefront:order_track' %}">
+          <i class="bi bi-search" aria-hidden="true"></i> Track order
+        </a>
+        {% if user.is_staff or user.is_superuser %}
+          <a class="account-nav-link" href="{% url 'accounts:dashboard' %}">
+            <i class="bi bi-kanban" aria-hidden="true"></i> ERP dashboard
+          </a>
+        {% endif %}
+      </nav>
+
+      <form method="post" action="{% url 'storefront:account_logout' %}" class="account-logout-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'storefront:home' %}">
+        <button type="submit" class="account-nav-link account-logout">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out
+        </button>
+      </form>
+
+      <div class="account-side-card">
+        <span><i class="bi bi-chat-heart" aria-hidden="true"></i></span>
+        <strong>Need a hand?</strong>
+        <p>Questions about an order or a service? Send us your reference.</p>
+        <a href="{% url 'storefront:contact' %}?subject=Help%20with%20my%20order">Contact support</a>
+      </div>
+    </aside>
+
+    <div class="account-main">
+      {% block account_content %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

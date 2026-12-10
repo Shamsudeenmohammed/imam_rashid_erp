@@ -1,0 +1,79 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}Sign in &middot; {{ store_profile.display_brand }}{% endblock %}
+{% block meta_description %}Sign in to see your orders, order history and saved details.{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-small account-auth-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'storefront:home' %}">Home</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>Sign in</span>
+    </nav>
+    <span class="eyebrow">Customer account</span>
+    <h1>Welcome back.</h1>
+    <p>Sign in to see what you've ordered, check progress, print receipts and save your details.</p>
+  </div>
+</section>
+
+<section class="section account-auth-section">
+  <div class="container account-auth-layout">
+    <div class="order-card account-auth-panel">
+      <div class="account-auth-head">
+        <span class="account-auth-icon"><i class="bi bi-person-circle"></i></span>
+        <div>
+          <h2>Sign in</h2>
+          <p>Use the email address and password for your customer account.</p>
+        </div>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <div>
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="form-field form-field-full">
+          <label for="{{ form.username.id_for_label }}">{{ form.username.label }} <span>*</span></label>
+          {{ form.username }}
+          {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-field form-field-full">
+          <label for="{{ form.password.id_for_label }}">{{ form.password.label }} <span>*</span></label>
+          {{ form.password }}
+          {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-accent btn-lg btn-block">Sign in <i class="bi bi-arrow-right"></i></button>
+      </form>
+
+      <p class="account-auth-switch">
+        New here? <a href="{% url 'storefront:account_signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create a customer account</a>
+      </p>
+      <p class="account-auth-note">
+        Forgot your password? <a href="{% url 'storefront:contact' %}?subject=Help%20with%20my%20password">Contact us</a>.
+        Staff can use <a href="{% url 'login' %}">staff sign in</a>.
+      </p>
+    </div>
+
+    <aside class="account-auth-aside">
+      <h2>What you can see</h2>
+      <ul>
+        <li><i class="bi bi-check-circle-fill"></i> <div><strong>My orders</strong><span>Everything you've ordered, with references and totals.</span></div></li>
+        <li><i class="bi bi-check-circle-fill"></i> <div><strong>Payment &amp; delivery status</strong><span>Follow progress from placed to completed.</span></div></li>
+        <li><i class="bi bi-check-circle-fill"></i> <div><strong>Receipts &amp; invoices</strong><span>Print receipts and find invoice details.</span></div></li>
+        <li><i class="bi bi-check-circle-fill"></i> <div><strong>Saved details</strong><span>Faster checkout next time.</span></div></li>
+      </ul>
+      <a href="{% url 'storefront:order_track' %}" class="text-link">Just tracking a guest order? Track order</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

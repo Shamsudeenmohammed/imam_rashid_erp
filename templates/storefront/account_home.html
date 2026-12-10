@@ -1,0 +1,80 @@
+{% extends "storefront/account_base.html" %}
+{% load storefront_extras %}
+
+{% block title %}My account &middot; {{ store_profile.display_brand }}{% endblock %}
+{% block account_title %}Hello, {{ user.first_name|default:user.display_name }}.{% endblock %}
+{% block account_intro %}See your recent orders, track progress and keep your details ready for next time.{% endblock %}
+
+{% block account_content %}
+<div class="account-stat-grid">
+  <div class="account-stat-card">
+    <span class="account-stat-icon"><i class="bi bi-bag-check"></i></span>
+    <div><strong>{{ order_count }}</strong><small>Orders placed</small></div>
+  </div>
+  <div class="account-stat-card">
+    <span class="account-stat-icon"><i class="bi bi-clock-history"></i></span>
+    <div><strong>{{ in_progress_count }}</strong><small>In progress</small></div>
+  </div>
+  <div class="account-stat-card">
+    <span class="account-stat-icon"><i class="bi bi-credit-card"></i></span>
+    <div><strong>{{ pending_count }}</strong><small>Awaiting payment</small></div>
+  </div>
+  <div class="account-stat-card">
+    <span class="account-stat-icon"><i class="bi bi-coin"></i></span>
+    <div><strong>{{ total_spent|money:store_currency }}</strong><small>Paid orders</small></div>
+  </div>
+</div>
+
+<div class="order-card account-recent-card">
+  <div class="order-card-head">
+    <div>
+      <span class="eyebrow">Recent activity</span>
+      <h2>Recent orders</h2>
+    </div>
+    <a class="text-link" href="{% url 'storefront:account_orders' %}">View all orders <i class="bi bi-arrow-right"></i></a>
+  </div>
+
+  {% if recent_orders %}
+    <div class="account-order-list">
+      {% for order in recent_orders %}
+        <article class="account-order-row">
+          <div class="account-order-main">
+            <a class="account-order-reference" href="{% url 'storefront:account_order_detail' order.reference %}">{{ order.reference }}</a>
+            <small>{{ order.created_at|date:"j M Y, g:i a" }} &middot; {{ order.item_count }} item{{ order.item_count|pluralize }}</small>
+            <p>
+              {% for item in order.items.all|slice:":3" %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if order.item_count > 3 %} &amp; more{% endif %}
+            </p>
+          </div>
+          <span class="status-pill status-{{ order.status|lower }}">{{ order.status_label }}</span>
+          <span class="status-pill status-fulfilment">{{ order.fulfilment_label }}</span>
+          <strong class="account-order-total">{{ order.total|money:order.currency }}</strong>
+          <a class="btn btn-outline" href="{% url 'storefront:account_order_detail' order.reference %}">View</a>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-state-icon"><i class="bi bi-bag-heart"></i></span>
+      <h3>No orders yet.</h3>
+      <p>When you place an order while signed in, it will appear here automatically.</p>
+      <a class="btn btn-accent" href="{% url 'storefront:shop' %}">Browse products</a>
+    </div>
+  {% endif %}
+</div>
+
+<div class="account-shortcuts">
+  <div class="order-help-card">
+    <span class="order-help-icon"><i class="bi bi-person-vcard"></i></span>
+    <h3>Keep your details ready</h3>
+    <p>Save your phone number and delivery address to speed up checkout next time.</p>
+    <a class="btn btn-ink" href="{% url 'storefront:account_profile' %}">Update profile</a>
+  </div>
+  <div class="order-help-card">
+    <span class="order-help-icon"><i class="bi bi-envelope-at"></i></span>
+    <h3>Account email</h3>
+    <p><strong>{{ user.email }}</strong></p>
+    <p>Receipts and order updates for this account are sent to your registered email address.</p>
+    <a class="btn btn-outline" href="{% url 'storefront:account_profile' %}">Account details</a>
+  </div>
+</div>
+{% endblock %}

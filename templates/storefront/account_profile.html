@@ -1,0 +1,105 @@
+{% extends "storefront/account_base.html" %}
+
+{% block title %}Profile &middot; {{ store_profile.display_brand }}{% endblock %}
+{% block account_title %}Your profile{% endblock %}
+{% block account_intro %}Update your contact details, saved delivery address and preferences.{% endblock %}
+
+{% block account_content %}
+<div class="order-card account-profile-card">
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="form-alert" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <section class="account-form-section">
+      <div class="account-section-head">
+        <span class="checkout-step-number">01</span>
+        <div>
+          <h2>Contact details</h2>
+          <p>Your name and phone number help us keep orders moving.</p>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }} <span>*</span></label>
+          {{ form.first_name }}
+          {% for error in form.first_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }} <span class="optional">(optional)</span></label>
+          {{ form.last_name }}
+          {% for error in form.last_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-field form-field-full">
+          <label for="profileEmail">Email address</label>
+          <input id="profileEmail" class="store-input" type="email" value="{{ user.email }}" readonly disabled>
+          <p class="muted">Receipts and order updates are sent here. Contact us if you need to change your email address.</p>
+        </div>
+        <div class="form-field form-field-full">
+          <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }} <span class="optional">(optional)</span></label>
+          {{ form.phone }}
+          {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="account-form-section">
+      <div class="account-section-head">
+        <span class="checkout-step-number">02</span>
+        <div>
+          <h2>Default delivery</h2>
+          <p>We'll use this to prefill checkout. You can always change it per order.</p>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field form-field-full">
+          <label for="{{ form.default_address.id_for_label }}">{{ form.default_address.label }}</label>
+          {{ form.default_address }}
+          {% for error in form.default_address.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-field form-field-full">
+          <label for="{{ form.default_city.id_for_label }}">{{ form.default_city.label }}</label>
+          {{ form.default_city }}
+          {% for error in form.default_city.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="account-form-section">
+      <div class="account-section-head">
+        <span class="checkout-step-number">03</span>
+        <div>
+          <h2>Preferences</h2>
+          <p>Choose what updates you're happy to receive.</p>
+        </div>
+      </div>
+      <div class="checkbox-row">
+        {{ form.marketing_opt_in }}
+        <label for="{{ form.marketing_opt_in.id_for_label }}">{{ form.marketing_opt_in.label }}</label>
+      </div>
+      {% for error in form.marketing_opt_in.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </section>
+
+    <div class="account-form-footer">
+      <a class="btn btn-outline" href="{% url 'storefront:account_home' %}">Back</a>
+      <button type="submit" class="btn btn-accent">Save changes</button>
+    </div>
+  </form>
+</div>
+
+<div class="order-card account-security-card">
+  <div>
+    <span class="eyebrow">Security</span>
+    <h2>Password</h2>
+    <p>Keep your account safe with a strong password.</p>
+  </div>
+  <a class="btn btn-ink" href="{% url 'storefront:account_password_change' %}">Change password</a>
+</div>
+{% endblock %}
